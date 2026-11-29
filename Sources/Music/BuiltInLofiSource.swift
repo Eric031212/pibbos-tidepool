@@ -35,6 +35,8 @@ final class BuiltInLofiSource: NSObject, MusicSource, AVAudioPlayerDelegate {
     private(set) var prop: String?
     /// The playing theme's own moves (e.g. ["game"]), empty when stopped.
     private(set) var moves: [String] = []
+    /// The playing theme's mood water, nil when stopped or none.
+    private(set) var mood: String?
     /// `--theme <title>`: start the radio with that theme (testing).
     private static let forcedTheme: String? = {
         let args = CommandLine.arguments
@@ -91,6 +93,7 @@ final class BuiltInLofiSource: NSObject, MusicSource, AVAudioPlayerDelegate {
             self.beat = nil
             self.prop = nil
             self.moves = []
+            self.mood = nil
             self.continuation.yield(.paused)
         }
         RunLoop.main.add(timer, forMode: .common)
@@ -117,6 +120,7 @@ final class BuiltInLofiSource: NSObject, MusicSource, AVAudioPlayerDelegate {
             nowPlaying = "\(theme) - \(track.title)"
             prop = plan.theme.prop
             moves = plan.theme.moves
+            mood = plan.theme.mood
             return true
         }
         return false
@@ -132,6 +136,7 @@ final class BuiltInLofiSource: NSObject, MusicSource, AVAudioPlayerDelegate {
         beat = nil
         prop = nil
         moves = []
+        mood = nil
         continuation.yield(.paused)
     }
 

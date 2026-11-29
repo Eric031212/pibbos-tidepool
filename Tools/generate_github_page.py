@@ -222,6 +222,18 @@ def garden_corner():
     return img
 
 
+def mood_pool(name, mood, frame):
+    """Pibbo in a theme's mood water: the bottom 3 rows recoloured like the app does."""
+    img = solo(pet(name, frame)).copy()
+    swap = {art.PALETTE[k]: v for k, v in art.MOOD_WATER[mood].items()}
+    px = img.load()
+    for y in range(FS - 3, FS):
+        for x in range(FS):
+            if px[x, y][3] == 255 and px[x, y][:3] in swap:
+                px[x, y] = swap[px[x, y][:3]] + (255,)
+    return img
+
+
 def autumn():
     """The pool in autumn: orange plants, fallen leaves, an acorn."""
     img = Image.new("RGBA", (FS * 3, FS), (0, 0, 0, 0))
@@ -247,6 +259,7 @@ def hints():
         ("💦", "Splash, splash, splash.", big(row([solo(pet("flip", k)) for k in (1, 2, 3)], gap=1)), None, "a little secret"),
         ("🎮", "Put on some music. Wait for the retro one.", big(solo(pet("game", 0))), ["GG! ✨"], None),
         ("🎹", "Or the one with the piano.", big(solo(pet("piano", 1))), ["Ta-da! ♪"], None),
+        ("🎷", "Catch him in a mood.", big(row([mood_pool("sax", "velvet", 2), mood_pool("neonshades", "neon", 1)], gap=3)), ["Ooh la la 🌹"], "the water gets into it too"),
         ("🎶", "Keep listening.", big(row([solo(pet(n, 1)) for n in ("paddle", "tea", "strum")], gap=1)), None, "every album has its own moves"),
         ("🌧️", "Wait for the rain to stop.", big(scene(pet("admire", 2), extras=rainbow)), None, None),
         ("😴", "Step away for a while.", big(solo(pet("sleep"))), ["💭 🦀"], None),

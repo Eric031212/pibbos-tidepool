@@ -34,6 +34,17 @@ final class WaterTintTests: XCTestCase {
         XCTAssertEqual(WaterTint(hex: ["000000": "zzzzzz", "6fb7d9": "3a548a"])?.colors, [0x6fb7d9: 0x3a548a])
     }
 
+    func testAMoodComesBeforeTheTimeOfDay() throws {
+        let pack = try SkinPack.load(from: repo.appendingPathComponent("Assets/Skins/pibbo"))
+        for mood in ["velvet", "neon"] {
+            let tint = try XCTUnwrap(pack.waterTint(for: "day", mood: mood))
+            XCTAssertEqual(tint.colors.count, 3)
+            XCTAssertEqual(tint, pack.waterTint(for: "night", moonlight: 0, mood: mood), "the same at any hour, moon or not")
+        }
+        XCTAssertNotEqual(pack.waterTint(for: "day", mood: "velvet"), pack.waterTint(for: "day", mood: "neon"))
+        XCTAssertEqual(pack.waterTint(for: "dusk", mood: "unknown"), pack.waterTint(for: "dusk"), "an unknown mood changes nothing")
+    }
+
     func testBundledSkinColoursDawnDuskAndNight() throws {
         let pack = try SkinPack.load(from: repo.appendingPathComponent("Assets/Skins/pibbo"))
         for time in ["dawn", "dusk", "night"] {

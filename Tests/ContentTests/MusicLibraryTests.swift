@@ -96,11 +96,14 @@ final class ThemePropTests: XCTestCase {
     func testEveryBundledThemeNamesAPropTheSkinHas() throws {
         let library = MusicLibrary.load(from: repo.appendingPathComponent("Assets/Music"))
         let pack = try SkinPack.load(from: repo.appendingPathComponent("Assets/Skins/pibbo"))
-        XCTAssertEqual(library.themes.count, 5)
+        XCTAssertEqual(library.themes.count, 7)
         let actions = Set(pack.availableActions)
         for theme in library.themes {
             let prop = try XCTUnwrap(theme.prop, theme.title)
             XCTAssertNotNil(pack.prop(named: prop), "\(theme.title): skin has no prop \(prop)")
+            if let mood = theme.mood {
+                XCTAssertNotNil(pack.manifest.moodWater?[mood], "\(theme.title): skin has no mood \(mood)")
+            }
             XCTAssertFalse(theme.moves.isEmpty, "\(theme.title) has moves of its own")
             for move in theme.moves {
                 XCTAssertTrue(actions.contains(move), "\(theme.title): skin has no move \(move)")
@@ -109,7 +112,24 @@ final class ThemePropTests: XCTestCase {
         for move in MusicMoves.general {
             XCTAssertTrue(actions.contains(move), "skin has no general move \(move)")
         }
-        XCTAssertEqual(Set(library.themes.compactMap(\.prop)).count, 5, "each theme has its own prop")
+        XCTAssertEqual(Set(library.themes.compactMap(\.prop)).count, 7, "each theme has its own prop")
+    }
+
+    /// After a move he goes back to listening without the "headphones on"
+    /// in-between (they never came off), and a held prop goes away first.
+    func testMovesGoBackToTheBobWithHeadphonesOn() throws {
+        let library = MusicLibrary.load(from: repo.appendingPathComponent("Assets/Music"))
+        let pack = try SkinPack.load(from: repo.appendingPathComponent("Assets/Skins/pibbo"))
+        let headphonesOn = try XCTUnwrap(pack.transition(from: "chill", to: "music", outfit: nil))
+        // The toy keyboard is played without headphones, so there they do go on again.
+        let moves = Set(MusicMoves.general + library.themes.flatMap(\.moves)).subtracting(["piano"])
+        for move in moves {
+            let back = try XCTUnwrap(pack.transition(from: move, to: "music", outfit: nil), move)
+            XCTAssertNotEqual(back.row, headphonesOn.row, "\(move): his headphones blink off")
+            if let putAway = pack.manifest.transitions?["\(move)>@up"] {
+                XCTAssertEqual(back.row, putAway.row, "\(move): its prop is put away")
+            }
+        }
     }
 
     func testUnknownOrMissingPropShowsNothing() throws {

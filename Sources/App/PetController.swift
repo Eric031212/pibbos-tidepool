@@ -276,6 +276,7 @@ final class PetController {
         if source === lofi {
             renderer.beat = lofi.beat
             renderer.prop = lofi.prop
+            renderer.mood = lofi.mood
             sendMusicMoves()
         }
         if source === lofi, event != .paused { tide.stop() }  // the radio takes over from the tide
@@ -400,7 +401,13 @@ final class PetController {
             case .shh: text = Strings.Bubble.shh
             case .note(let pick): text = Strings.bottleNote(pick: pick)
             case .dream(let pick): text = dreamText(pick: pick) ?? Strings.dreams["shell"]!
-            case .finale(let move): text = move == "game" ? Strings.Bubble.gg : Strings.Bubble.taDa  // a tune ends with a bow
+            case .finale(let move):
+                switch move {
+                case "game": text = Strings.Bubble.gg
+                case "sax": text = Strings.Bubble.oohLaLa
+                case "bass": text = Strings.Bubble.soSmooth
+                default: text = Strings.Bubble.taDa  // a tune ends with a bow
+                }
             default: text = Strings.Bubble.wish
             }
             guard let image = bubbleRenderer.image(for: text) else { return }

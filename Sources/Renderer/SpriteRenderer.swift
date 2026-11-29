@@ -80,9 +80,22 @@ final class SpriteRenderer {
         didSet { if moonlight != oldValue && lighting == "night" { applyLighting() } }
     }
 
-    /// Recolours the water for `lighting` and `moonlight` and redraws everything once.
+    /// The playing radio theme's mood (v2.4): its colours on the water instead
+    /// of the time of day's; nil = none. The whole pool cross-fades over 1 s.
+    var mood: String? {
+        didSet {
+            guard mood != oldValue else { return }
+            let fade = CATransition()
+            fade.type = .fade
+            fade.duration = 1
+            layer.superlayer?.add(fade, forKey: "mood")
+            applyLighting()
+        }
+    }
+
+    /// Recolours the water for `mood`, `lighting` and `moonlight` and redraws everything once.
     private func applyLighting() {
-        let tint = pack.waterTint(for: lighting, moonlight: moonlight)
+        let tint = pack.waterTint(for: lighting, moonlight: moonlight, mood: mood)
         sheet = tint.flatMap { Self.tinted(baseSheet, with: $0, frameSize: pack.manifest.frameSize) } ?? baseSheet
         frameCache.removeAll()
         if let stage = gardenStage {

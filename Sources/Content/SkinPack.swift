@@ -137,6 +137,9 @@ public struct SkinManifest: Codable, Equatable, Sendable {
     /// Optional flowers picked in the garden (v2.3), shown in the pot by the
     /// pool instead of the growing flower: per kind, frames plain / autumn / winter.
     public let potFlowers: [String: GardenSpec]?
+    /// Optional mood water (v2.4): colours like `water`, by mood name, for
+    /// radio themes that name one (theme.json "mood").
+    public let moodWater: [String: [String: String]]?
 
     public init(id: String, name: String, author: String, version: String, type: String,
                 frameSize: Int, states: [String: Clip], actions: [String: Clip]?, garden: GardenSpec? = nil,
@@ -148,7 +151,7 @@ public struct SkinManifest: Codable, Equatable, Sendable {
                 visitors: [String: Visit]? = nil, gift: GardenSpec? = nil, rainbow: GardenSpec? = nil,
                 drift: [String: Clip]? = nil, seasonDecor: [String: Clip]? = nil, seasonMeadow: [String: Clip]? = nil,
                 seasonGarden: [String: GardenSpec]? = nil, seasonMeadowStrip: [String: GardenSpec]? = nil,
-                potFlowers: [String: GardenSpec]? = nil) {
+                potFlowers: [String: GardenSpec]? = nil, moodWater: [String: [String: String]]? = nil) {
         self.id = id
         self.name = name
         self.author = author
@@ -180,6 +183,7 @@ public struct SkinManifest: Codable, Equatable, Sendable {
         self.seasonGarden = seasonGarden
         self.seasonMeadowStrip = seasonMeadowStrip
         self.potFlowers = potFlowers
+        self.moodWater = moodWater
     }
 }
 
@@ -398,7 +402,9 @@ public struct SkinPack: Sendable {
     /// How to colour the water at a time of day, or nil to keep the sheet's colours.
     /// At night, `moonlight` (0 = new moon, 1 = full) sets how bright the
     /// glints on the water are, when the skin names them (`moonGlint`).
-    public func waterTint(for timeOfDay: String?, moonlight: Double = 1) -> WaterTint? {
+    /// A `mood` the skin knows (a playing radio theme's) comes before the time of day.
+    public func waterTint(for timeOfDay: String?, moonlight: Double = 1, mood: String? = nil) -> WaterTint? {
+        if let mood, let map = manifest.moodWater?[mood], let tint = WaterTint(hex: map) { return tint }
         guard let timeOfDay, let map = manifest.water?[timeOfDay], let tint = WaterTint(hex: map) else { return nil }
         guard timeOfDay == "night", let moon = manifest.moonGlint,
               let glint = WaterTint.parse(moon.glint), let water = WaterTint.parse(moon.water),

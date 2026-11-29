@@ -1000,7 +1000,146 @@ def move_tailtap(i, dy=0):
     return g
 
 
+
+# ---- Velvet Whiskers (sassy sax) and Midnight Marina (city pop jazz), v2.4
+
+def move_sax(i, dy=0):
+    """Velvet Whiskers: a golden saxophone, leaning into it, notes curling out of the bell."""
+    g = listener("closed")
+    stamp(g, 6 + dy, 7, ["qmm....", "..mY...", "..mY..m", "..mm.mY", "..Ymmmm", "...YYY."])
+    put(g, [(8 + dy, 9) if i % 2 else (9 + dy, 9), (10 + dy, 8)], "p")
+    if dy == 0:
+        put(g, [[(6, 14)], [(5, 14), (4, 14)], [(3, 15), (2, 15)], [(1, 14), (0, 14)]][i], "f")
+        g = nudge(g, [0, 0, -1, 0][i])
+    return water(g, i // 2)
+
+
+def move_wink(i, dy=0):
+    """Velvet Whiskers: a slow wink, a heart floating off."""
+    g = listener("open")
+    if i >= 2:
+        put(g, [(3, 10), (4, 10)], "b")
+        put(g, [(4, 9), (3, 10), (4, 11)], "e")
+        stamp(g, 4 - i, 12, ["f.f", "fff", ".f."]) if i == 2 else stamp(g, 0, 13, ["f.f", "fff", ".f."])
+    return water(g, i // 2)
+
+
+def move_rose(i, dy=0):
+    """Velvet Whiskers: a rose between his teeth, a petal falling."""
+    g = listener("closed")
+    put(g, [(7, c) for c in range(4, 12)], "K")
+    put(g, [(8, 6)], "k")
+    stamp(g, 5, 11, [".MM.", "MQMM", "MMQM", ".MM."])
+    put(g, [[(9, 13)], [(10, 14)], [(11, 13)], []][i], "M")
+    return water(nudge(g, [0, 1, 0, -1][i]), i // 2)
+
+
+def move_fedora(i, dy=0):
+    """Velvet Whiskers: tips his fedora."""
+    g = shift(listener("lazy"), 2)
+    tip = 1 if i in (1, 2) else 0
+    for r in range(3):
+        g[r] = ["."] * SIZE
+    stamp(g, 0, 2 + tip, ["............", "...vv.vvv...", "..vMMMMMMv..", "vvvvvvvvvvvv"])
+    put(g, [(3, 13 + tip), (4, 13 + tip)] if tip else [(12, 11)], "p")
+    return water(g, i // 2)
+
+
+def move_fizz(i, dy=0):
+    """Velvet Whiskers: a tall pink fizz with a straw."""
+    g = listener("lazy")
+    top = (6 if i == 2 else 8) + dy
+    stamp(g, top, 9, ["..k", "uku", "fFf", "ffF", ".u."])
+    put(g, [(top + 2, 8), (top + 3, 12)], "p")
+    if dy == 0:
+        put(g, [[(6, 13)], [(4, 13)], [], [(5, 14)]][i], "u")
+    return water(g, 0)
+
+
+def move_smolder(i, dy=0):
+    """Velvet Whiskers: lowers his sunglasses for a look."""
+    g = listener("lazy")
+    r = 3 if i < 2 else 5
+    if i >= 2:  # eyes over the rims
+        put(g, [(4, 4), (4, 5), (4, 10), (4, 11)], "b")
+        put(g, [(3, 5), (3, 10)], "e")
+    put(g, [(r, c) for c in range(3, 13)] if i < 2 else [(r, c) for c in (3, 4, 5, 6, 9, 10, 11, 12)] + [(r, 7), (r, 8)], "q")
+    put(g, [(r + 1, c) for c in (4, 5, 6, 9, 10, 11)], "q")
+    put(g, [(r, 4), (r, 10)], "z")  # a glint on each lens
+    if i == 3:
+        put(g, [(2, 13), (1, 14), (2, 15), (3, 14), (2, 14)], "m")
+    return water(g, 0)
+
+
+def move_bass(i, dy=0):
+    """Midnight Marina: a teal electric bass, slapping along."""
+    g = listener("closed")
+    stamp(g, 5 + dy, 3, [".........", ".........", ".........", "......UUU", ".ggUUUo..", "gggGgg...", "ggGggg...", ".gg.gg..."])
+    put(g, [(9 + dy, 6) if i % 2 == 0 else (10 + dy, 6), (9 + dy, 10)], "p")
+    if dy == 0:
+        put(g, [[(3, 14)], [(2, 15), (1, 15)], [(4, 1)], [(2, 1), (1, 1)]][i], "u")
+    return water(shift(g, [0, 1, 0, 1][i] if dy == 0 else 0), i // 2)
+
+
+def move_cruise(i, dy=0):
+    """Midnight Marina: cruising the coast, wheel in his paws, wind going by."""
+    g = listener("lazy")
+    stamp(g, 8 + dy, 4, ["..rrrr..", ".r.RR.r.", "r.RRRR.r", ".r.RR.r."])
+    put(g, [(10 + dy, 4 if i % 2 else 5), (9 + dy, 11 if i % 2 else 10)], "p")
+    if dy == 0:
+        put(g, [[(2, 14), (2, 15), (8, 0)], [(6, 14), (6, 15), (1, 0)], [(8, 15), (2, 0)], [(1, 14), (1, 15), (7, 0)]][i], "W")
+        g = nudge(g, [0, 1, 0, -1][i])
+    return water(g, i // 2)
+
+
+def move_neonshades(i, dy=0):
+    """Midnight Marina: shades on, neon signs sliding by in the lenses."""
+    g = listener("closed")
+    put(g, [(3, c) for c in range(3, 13)] + [(4, c) for c in (4, 5, 6, 9, 10, 11)], "q")
+    put(g, [(3, 4 + i % 3), (4, 9 + i % 3)], "f")
+    put(g, [(4, 4 + (i + 1) % 3), (3, 9 + (i + 1) % 3)], "u")
+    return water(nudge(g, [0, 1, 0, -1][i]), i // 2)
+
+
+def move_cassette(i, dy=0):
+    """Midnight Marina: a pink cassette player, reels turning."""
+    g = listener("lazy")
+    stamp(g, 9 + dy, 5, ["ffffff", "fyqqyf" if i % 2 else "fqyyqf", "FFFFFF"])
+    put(g, [(10 + dy, 4), (10 + dy, 11)], "p")
+    if dy == 0:
+        put(g, [[(3, 14)], [(2, 14), (1, 14)], [(3, 1)], [(2, 1), (1, 1)]][i], "m")
+    return water(g, 0)
+
+
+def move_soda(i, dy=0):
+    """Midnight Marina: a cold can from the vending machine."""
+    g = listener("lazy")
+    top = (6 if i == 2 else 8) + dy
+    stamp(g, top, 9, ["rrr", "ggg", "gyg", "ggg"])
+    put(g, [(top + 1, 8), (top + 2, 12)], "p")
+    if dy == 0 and i != 2:
+        put(g, [(top - 1 - i % 2, 10)], "W")
+    return water(g, 0)
+
+
+def move_snap(i, dy=0):
+    """Midnight Marina: snapping along, left then right, a spark each time."""
+    g = listener("closed")
+    arm = ["olo.", "oll.", ".bbo", ".bbo"]  # a pale paw, so it shows
+    if i < 2:
+        stamp(g, 3, 11, arm)
+        put(g, [(1, 13), (2, 15)] if i else [], "m")
+    else:
+        stamp(g, 3, 1, [r[::-1] for r in arm])
+        put(g, [(1, 2), (2, 0)] if i == 3 else [], "m")
+    return water(g, i // 2)
+
+
 MORE_MOVES = {
+    "sax": (move_sax, 4, 4), "wink": (move_wink, 4, 2), "rose": (move_rose, 4, 3),
+    "fedora": (move_fedora, 4, 2), "fizz": (move_fizz, 4, 2), "smolder": (move_smolder, 4, 2),
+    "bass": (move_bass, 4, 6), "cruise": (move_cruise, 4, 4), "neonshades": (move_neonshades, 4, 4),
+    "cassette": (move_cassette, 4, 4), "soda": (move_soda, 4, 2), "snap": (move_snap, 4, 4),
     "clap": (move_clap, 4, 6), "shimmy": (move_shimmy, 4, 5), "hum": (move_hum, 4, 3), "bubbles": (move_bubbles, 4, 3),
     "spyglass": (move_spyglass, 4, 2), "map": (move_map, 4, 2), "wave": (move_wave, 4, 5), "kite": (move_kite, 4, 3),
     "knit": (move_knit, 4, 4), "write": (move_write, 4, 3), "doze": (move_doze, 4, 1), "cookie": (move_cookie, 4, 3),
@@ -1009,7 +1148,8 @@ MORE_MOVES = {
     "marshmallow": (move_marshmallow, 4, 2), "harmonica": (move_harmonica, 4, 4), "maracas": (move_maracas, 4, 6), "tailtap": (move_tailtap, 4, 4),
 }
 # moves holding something get an in-between that brings it up out of the water
-HELD_MOVES = ["map", "knit", "write", "cookie", "joystick", "xylophone", "metronome", "sheet", "marshmallow", "harmonica", "maracas"]
+HELD_MOVES = ["map", "knit", "write", "cookie", "joystick", "xylophone", "metronome", "sheet", "marshmallow", "harmonica", "maracas",
+              "sax", "fizz", "bass", "cruise", "cassette", "soda"]
 
 
 def move_rises(fn, dys):
@@ -1183,6 +1323,8 @@ TRANSITIONS = {
     "read>@up": (move_rises(move_read, [2, 4]), 2, 8),
     "@up>strum": (move_rises(move_strum, [5, 3]), 2, 8),
     "strum>@up": (move_rises(move_strum, [3, 5]), 2, 8),
+    # back to the bob after a move with nothing in his paws: headphones stay on
+    "sway>music": (lambda i: frame_music(1), 1, 10),
     **{f"@up>{name}": (move_rises(MORE_MOVES[name][0], [5, 3]), 2, 8) for name in HELD_MOVES},
     **{f"{name}>@up": (move_rises(MORE_MOVES[name][0], [3, 5]), 2, 8) for name in HELD_MOVES},
     "note>@up": (note_unrolls([5, 2]), 2, 8),
@@ -1539,7 +1681,7 @@ OUTFITS = {
     "newYear": ["..X..", ".hmh.", "hmhmh"],                   # party hat
     "lunarNewYear": [".M.M.", "MMmMM", ".M.M."],              # red flower knot
 }
-NO_OUTFIT = {"submerged", "ripple"}  # no otter visible in these
+NO_OUTFIT = {"fedora", "submerged", "ripple"}  # no otter visible in these
 
 
 # ---------------------------------------------------------------- holiday decor
@@ -1783,9 +1925,29 @@ def frame_prop_ukulele(i):
     return g
 
 
+def frame_prop_sax(i):
+    """Velvet Whiskers: a golden saxophone on a pebble, a heart rising from it."""
+    g = blank()
+    pebble(g)
+    stamp(g, 5, 11, ["qm...", ".mY..", ".mY.m", ".mmmY", "..YY."])
+    put(g, [(3 - i % 2, 15), (4 - i % 2, 14)], "f")
+    return g
+
+
+def frame_prop_neonpalm(i):
+    """Midnight Marina: a little neon palm sign, flickering pink and blue."""
+    g = blank()
+    pebble(g)
+    a, b = ("f", "u") if i % 2 == 0 else ("F", "0")
+    stamp(g, 4, 11, [a + a + "." + a + a, "." + a * 3 + ".", a + "." + b + "." + a, ".." + b + "..", ".." + b + "..", ".." + b + "..", ".." + b + ".."])
+    return g
+
+
 PROPS = {
     "piano": (frame_prop_piano, 2, 2),
     "ukulele": (frame_prop_ukulele, 2, 2),
+    "sax": (frame_prop_sax, 2, 2),
+    "neonpalm": (frame_prop_neonpalm, 2, 2),
     "teacup": (frame_prop_teacup, 2, 2),
     "paperboat": (frame_prop_paperboat, 4, 2),
     "handheld": (frame_prop_handheld, 4, 3),
@@ -2003,6 +2165,8 @@ ICONS = {
            ".LjLL....", "Dj.......", "........."],
     "🌸": [".........", "...ff....", ".ff.ff...", "fFffFff..", ".ffmff...", "fFffFff..",
            ".ff.ff...", "...ff....", "........."],
+    "🌹": ["...MMM...", "..MQMMM..", "..MMQQM..", "..MMMMM..", "...MMM...", "....K....",
+           "..k.K.k..", "...kKk...", "....K...."],
     "🌙": ["...mmm...", "..mmm....", ".mmm.....", ".mmm.....", ".mmm.....",
            ".mmm.....", "..mmm....", "...mmmm..", "........."],
     "🎮": [".........", ".........", ".ooooooo.", "oHHHHHHHo", "oHuHHHmHo", "ouuuHmHMo",
@@ -2057,6 +2221,14 @@ WATER_LIGHT = {
     "dawn": {"w": (160, 204, 214), "W": (255, 206, 198), "x": (124, 168, 192)},   # pale misty blue, pink sunrise glints
     "dusk": {"w": (238, 182, 100), "W": (255, 236, 166), "x": (204, 132, 84)},    # golden hour
     "night": {"w": (50, 86, 160), "W": (222, 212, 160), "x": (30, 52, 120)},      # deep blue, moon glints
+}
+
+
+# Mood water (v2.4): while a radio theme that names one plays (theme.json
+# "mood"), the pool takes these colours instead of the time of day's.
+MOOD_WATER = {
+    "velvet": {"w": (126, 46, 80), "W": (246, 204, 116), "x": (88, 30, 62)},   # wine red, gold glints
+    "neon": {"w": (206, 88, 168), "W": (124, 236, 240), "x": (98, 66, 172)},   # city-pop pink, cyan glints, violet
 }
 
 
@@ -2281,6 +2453,7 @@ def build_skin():
         "transitions": {},
         "water": {time: {hex_rgb(PALETTE[k]): hex_rgb(v) for k, v in colors.items()}
                   for time, colors in WATER_LIGHT.items()},
+        "moodWater": {mood: {hex_rgb(PALETTE[k]): hex_rgb(v) for k, v in colors.items()} for mood, colors in MOOD_WATER.items()},
         "props": {name: {"row": prop_rows[name], "frames": n, "fps": fps}
                   for name, (_, n, fps) in PROPS.items()},
         "decor": {key: {"row": decor_rows[key], "frames": n, "fps": fps} for key, (_, n, fps) in DECOR.items()},
@@ -2300,6 +2473,13 @@ def build_skin():
             manifest[key][name]["loop"] = False
         if name in CLIP_BEATS:
             manifest[key][name]["beats"] = CLIP_BEATS[name]
+    # After a listening move he goes back to the bob with his headphones on:
+    # "move>music" beats the general "@up>music" (headphones going on). Held
+    # props go back into the water; aliases of rows already drawn, no new art.
+    between = manifest["transitions"]
+    listening = ["sway", "sing", "drum", "paddle", "fishing", "tea", "read", "game", "levelup", "conduct", "strum", "whistle", *MORE_MOVES]
+    for name in listening:
+        between[f"{name}>music"] = dict(between.get(f"{name}>@up", between["sway>music"]))
     (SKIN_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
     write_previews(entries, frames, garden, sheet)

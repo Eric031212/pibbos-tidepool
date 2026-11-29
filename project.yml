@@ -15,8 +15,8 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "2.3.0"
-    CURRENT_PROJECT_VERSION: "23"
+    MARKETING_VERSION: "2.4.0"
+    CURRENT_PROJECT_VERSION: "24"
 
 targets:
   Tidepool:

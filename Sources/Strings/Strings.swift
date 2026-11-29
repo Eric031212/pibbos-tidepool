@@ -26,6 +26,8 @@ public enum Strings {
         public static let shh = "Shh, quiet time 🫧"
         /// The end of a little tune on the toy keyboard (Paws on Keys).
         public static let taDa = "Ta-da! ♪"
+        public static let oohLaLa = "Ooh la la 🌹"
+        public static let soSmooth = "So smooth ✨"
     }
 
     /// The little games (`Game time 🎮`). Titles by `GameCatalog` id.
@@ -127,7 +129,7 @@ public enum Strings {
     public static let allPixelText: [String] = [
         Menu.music, Menu.stopMusic, Menu.tide, Menu.tideOff, Menu.games, Menu.garden, Menu.workMode, Menu.quit,
         Games.clickToPlay, Games.escToClose, Games.paused, Games.newBest, Games.timeUp, Games.timeLeft(60), Games.score(1_234_567_890), Games.best(1_234_567_890),
-        Bubble.musicInvitation, Bubble.goodbye, Bubble.napTime, Bubble.brb, Bubble.snowCocoa, Bubble.wish, Bubble.gg, Bubble.shh, Bubble.taDa,
+        Bubble.musicInvitation, Bubble.goodbye, Bubble.napTime, Bubble.brb, Bubble.snowCocoa, Bubble.wish, Bubble.gg, Bubble.shh, Bubble.taDa, Bubble.oohLaLa, Bubble.soSmooth,
     ] + bottleNotes + dreams.values.sorted() + Games.titles.values.sorted() + Greetings.all + Garden.all
 
     public enum Errors {

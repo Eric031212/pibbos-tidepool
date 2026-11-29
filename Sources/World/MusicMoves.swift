@@ -8,7 +8,7 @@ public enum MusicMoves {
     /// a shimmy, humming, blowing bubbles.
     public static let general = ["sway", "sing", "drum", "clap", "shimmy", "hum", "bubbles"]
     /// Moves that end with a little bubble (a game won, a tune finished).
-    public static let finales: Set<String> = ["game", "piano", "strum"]
+    public static let finales: Set<String> = ["game", "piano", "strum", "sax", "bass"]
     /// Chance that a move comes from the theme rather than the general ones.
     public static let themedShare = 0.6
 

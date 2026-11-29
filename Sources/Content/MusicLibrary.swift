@@ -24,6 +24,8 @@ public struct MusicLibrary: Sendable {
         /// style (theme.json "moves", skin actions such as "game"; an older
         /// "toy" key counts as one move).
         public var moves: [String] = []
+        /// Mood water while this theme plays (theme.json "mood"), if any.
+        public var mood: String? = nil
     }
 
     public let themes: [Theme]
@@ -39,6 +41,7 @@ public struct MusicLibrary: Sendable {
         let prop: String?
         let toy: String?
         let moves: [String]?
+        let mood: String?
     }
     private struct BeatMap: Decodable {
         let track: String
@@ -67,7 +70,7 @@ public struct MusicLibrary: Sendable {
                     return Track(title: map.title ?? audio.deletingPathExtension().lastPathComponent, url: audio, bpm: map.bpm, offset: map.offset)
                 }
             themes.append(Theme(title: theme.title, tracks: tracks, prop: theme.prop,
-                                moves: theme.moves ?? theme.toy.map { [$0] } ?? []))
+                                moves: theme.moves ?? theme.toy.map { [$0] } ?? [], mood: theme.mood))
         }
         return MusicLibrary(themes: themes)
     }
