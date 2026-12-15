@@ -6,21 +6,27 @@ import Foundation
 public enum ActionRules {
     /// Everyday idle actions.
     public static let idle = ["water", "crack", "groom"]
+    /// More of his own little life (v2.5), anywhere, any time: juggling,
+    /// a soap bubble, a kelp noodle, a hiccup, peekaboo, a wave, a twirl.
+    public static let lively = ["juggle", "blowbubble", "slurp", "hiccup", "peekaboo", "hello", "twirl"]
 
     public static func actions(for context: WorldContext) -> [String] {
         var result: [String] = []
+        let wet = context.weather == .rain || context.weather == .storm || context.weather == .snow
 
         switch context.weather {
         case .storm:
             return ["huddle", "huddle", "groom"]  // no watering or sunbathing in a storm
         case .rain:
-            result += ["raindrops", "raindrops"]
+            result += ["raindrops", "leafbrella"]
         case .snow:
-            result += ["cocoa", "cocoa"]
+            result += ["cocoa", "snowball"]
         case .clear:
             if context.timeOfDay == .day && context.season != .winter { result += ["sunbathe", "sunbathe"] }
             if context.timeOfDay == .night { result += ["stargaze", "stargaze"] }
-        case .cloudy, nil:
+        case .cloudy:
+            if context.timeOfDay != .night { result += ["cloudwatch", "cloudwatch"] }
+        case nil:
             break
         }
 
@@ -32,7 +38,12 @@ public enum ActionRules {
         }
 
         switch context.season {
-        case .spring: result += ["petal"]
+        case .spring:
+            result += ["petal"]
+            if context.timeOfDay != .night && !wet { result += ["butterfly"] }
+        case .summer:
+            if context.timeOfDay == .night && !wet { result += ["fireflies", "fireflies"] }
+            if context.timeOfDay == .day && !wet { result += ["butterfly"] }
         case .autumn: result += ["leaf"]
         case .winter where context.weather != .rain: result += ["cocoa"]
         default: break
@@ -40,7 +51,8 @@ public enum ActionRules {
 
         // Watering at night or in the rain would be odd.
         let everyday = context.timeOfDay == .night || context.weather == .rain ? ["crack", "groom"] : idle
-        return result + everyday
+        // The moment's own things count twice, so the everyday ones don't crowd them out.
+        return result + result + everyday + lively
     }
 }
 

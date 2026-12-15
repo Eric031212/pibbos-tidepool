@@ -148,6 +148,83 @@
    "h": 12,
    "frames": 3
   },
+  "kelpHop.background": {
+   "x": 0,
+   "y": 147,
+   "w": 160,
+   "h": 120,
+   "frames": 1
+  },
+  "kelpHop.shell": {
+   "x": 0,
+   "y": 275,
+   "w": 12,
+   "h": 12,
+   "frames": 2
+  },
+  "kelpHop.starfish": {
+   "x": 0,
+   "y": 287,
+   "w": 12,
+   "h": 12,
+   "frames": 2
+  },
+  "kelpHop.golden": {
+   "x": 0,
+   "y": 359,
+   "w": 12,
+   "h": 12,
+   "frames": 2
+  },
+  "kelpHop.sparkle": {
+   "x": 0,
+   "y": 323,
+   "w": 12,
+   "h": 12,
+   "frames": 2
+  },
+  "kelpHop.splash": {
+   "x": 0,
+   "y": 335,
+   "w": 12,
+   "h": 12,
+   "frames": 3
+  },
+  "kelpHop.dizzy": {
+   "x": 0,
+   "y": 347,
+   "w": 12,
+   "h": 12,
+   "frames": 4
+  },
+  "kelpHop.pibbo": {
+   "x": 0,
+   "y": 791,
+   "w": 18,
+   "h": 11,
+   "frames": 3
+  },
+  "kelpHop.log": {
+   "x": 0,
+   "y": 802,
+   "w": 16,
+   "h": 6,
+   "frames": 2
+  },
+  "kelpHop.kelp": {
+   "x": 0,
+   "y": 808,
+   "w": 12,
+   "h": 14,
+   "frames": 2
+  },
+  "kelpHop.foam": {
+   "x": 0,
+   "y": 822,
+   "w": 8,
+   "h": 1,
+   "frames": 2
+  },
   "garden.background": {
    "x": 0,
    "y": 443,
