@@ -2519,6 +2519,8 @@ ICONS = {
            "wwwwwwww.", ".........", "........."],
     "🌿": ["......k..", ".....kK..", "..k..K...", ".kK.kK.k.", "..K.K.kK.", "..KkK.K..",
            "...KKK...", "....K....", "....K...."],
+    "🐸": [".........", ".kk...kk.", "kXek.kXek", "kkkkkkkkk", "kkKKKKKkk", ".kkkkkkk.",
+           "kk.....kk", ".........", "........."],
     "❄": ["....x....", ".x..x..x.", "..x.x.x..", "...xxx...", "xxxxxxxxx",
           "...xxx...", "..x.x.x..", ".x..x..x.", "....x...."],
 }
@@ -3348,6 +3350,27 @@ FLOWER_COLORS = {  # kind -> (main, dark, centre)
 }
 
 
+# Garden life (v2.5): must match Games/GardenGame.swift (pond, pads, birdbath).
+GARDEN_POND = (72, 110)          # centre of the pond
+GARDEN_PADS = [(61, 102), (77, 105)]  # top-left of the frog sitting on each pad (pad drawn under its feet)
+GARDEN_BIRDBATH = (104, 102)     # top-left of the birdbath
+GARDEN_FROG = [
+    [".kk..kk.", "kek..kek", "kkkkkkkk", "kKkkkkKk", "kkKKKKkk", "K.K..K.K"],          # sitting
+    [".kk..kk.", "kek..kek", "kkkkkkkk", "kKkkkkKk", "kkuuuukk", "K.KuuK.K"],          # croaking
+    [".kk..kk.", "kek..kek", "kkkkkkkk", ".kKkkKk.", "K.k..k.K", "K......K"],          # hopping
+]
+GARDEN_ROBIN = [
+    [".DD....", "meDD...", ".DMDDD.", ".DMMDDD", "..m.m.."],   # sitting on the rim
+    [".......", ".DD....", "meDDDD.", ".DMMDDD", "..m.m.."],   # dipping its beak
+    ["...D..D", "....DD.", "meDDDD.", ".DMD...", "......."],   # flying, wings up
+    [".......", ".......", "meDDDD.", ".DMDD..", "..D..D."],   # flying, wings down
+]
+GARDEN_SNAIL = [
+    ["..LLL..U", ".LEELL.U", ".LELEL.U", ".LLLLLUU", "UUUUUUUU"],
+    ["..LLL..U", ".LEELLU.", ".LELELU.", ".LLLLLUU", "UUUUUUU."],
+]
+
+
 def garden_background():
     """Sky, a strip of sea, sand, a little fence, the shed, a stone path,
     bushes and wildflowers on the grass. Clouds and glints are sprites (they move)."""
@@ -3423,9 +3446,24 @@ def garden_background():
     bush = ["...kkkk...", ".kkkKkkkk.", "kkkkkkKkkk", "kKkkfkkkkk", "kkkkkkkKkk", ".kkKkkkkk."]
     img.alpha_composite(to_image(bush, GARDEN_PALETTE), (150, 84))
     img.alpha_composite(to_image([r.replace("f", "M") for r in bush], GARDEN_PALETTE), (146, 108))
+    # a little pond with two lily pads (v2.5; the frog is a sprite)
+    for y in range(GARDEN_POND[1] - 7, GARDEN_POND[1] + 8):
+        for x in range(GARDEN_POND[0] - 17, GARDEN_POND[0] + 18):
+            d = ((x - GARDEN_POND[0]) / 16) ** 2 + ((y - GARDEN_POND[1]) / 6.5) ** 2
+            if d <= 0.8:
+                c = "W" if (x * 7 + y * 3) % 19 == 0 else "w" if y < GARDEN_POND[1] + 2 else "x"
+                px[x, y] = PALETTE[c] + (255,)
+            elif d <= 1.05:
+                px[x, y] = GARDEN_PALETTE["r" if (x + y) % 3 else "R"] + (255,)
+    for (x, y) in GARDEN_PADS:
+        img.alpha_composite(to_image([".KKKKKK.", "KKKkKKKK", ".KKKKKK."], GARDEN_PALETTE), (x, y + 5))
+    # a stone birdbath (the robin that visits is a sprite)
+    birdbath = [".rrrrrrrrrr.", "rwwwWwwwwwwr", ".RRRRRRRRRR.", "....rRRr....", ".....rR.....",
+                ".....rR.....", ".....rR.....", ".....rR.....", "....rrRR....", "...RRRRRR..."]
+    img.alpha_composite(to_image(birdbath, GARDEN_PALETTE), GARDEN_BIRDBATH)
     # clusters of wildflowers away from the beds and the path
     for (x, y, c) in ((50, 58, "f"), (98, 56, "X"), (140, 66, "m"), (10, 66, "8"), (50, 86, "X"), (100, 88, "f"),
-                      (142, 100, "m"), (50, 112, "f"), (98, 110, "8"), (12, 108, "X"), (124, 114, "f"), (12, 88, "m")):
+                      (142, 100, "m"), (98, 112, "8"), (12, 108, "X"), (124, 114, "f"), (12, 88, "m")):
         for dx, dy in ((0, 0), (2, 1), (1, -1)):
             px[x + dx, y + dy] = GARDEN_PALETTE[c] + (255,)
         px[x + 1, y + 1] = GARDEN_PALETTE["K"] + (255,)
@@ -3562,6 +3600,11 @@ def garden_items():
                              garden_butterfly("m", True), garden_butterfly("m", False)]),
               ("cloud", [to_image(["...XXX....", ".XXXXXXX..", "XXXXXXXXXX"], {"X": (250, 252, 255)})]),
               ("glint", [to_image([".W.", "WXW", ".W."], GARDEN_PALETTE), to_image(["...", ".W.", "..."], GARDEN_PALETTE)])]
+    # garden life (v2.5): a frog on the lily pads, a robin at the birdbath, a snail on the path
+    items += [("frog", [to_image(f, GARDEN_PALETTE) for f in GARDEN_FROG]),
+              ("robin", [to_image(f, GARDEN_PALETTE) for f in GARDEN_ROBIN]),
+              ("snail", [to_image(f, GARDEN_PALETTE) for f in GARDEN_SNAIL]),
+              ("ripple", [to_image([".WWWWWW.", "W......W"], GARDEN_PALETTE), to_image(["W.WWWW.W", "........"], GARDEN_PALETTE)])]
     return items
 
 
@@ -3723,6 +3766,9 @@ def build_games():
         view.alpha_composite(art["soil"][1 if k % 2 else 0], (PLAYFIELD_X + px_, PLAYFIELD_Y + py_))
         view.alpha_composite(art[kind][4 if k < 4 else k - 3], (PLAYFIELD_X + px_ + 4, PLAYFIELD_Y + py_ - 12))
     view.alpha_composite(art["pibbo"][4], (PLAYFIELD_X + 54, PLAYFIELD_Y + 52))
+    view.alpha_composite(art["frog"][1], (PLAYFIELD_X + GARDEN_PADS[0][0], PLAYFIELD_Y + GARDEN_PADS[0][1]))
+    view.alpha_composite(art["robin"][0], (PLAYFIELD_X + 103, PLAYFIELD_Y + 97))
+    view.alpha_composite(art["snail"][0], (PLAYFIELD_X + 40, PLAYFIELD_Y + 72))
     view.resize((CHROME_W * 4, CHROME_H * 4), Image.NEAREST).save(GAMES_DIR / "preview-garden.png")
     stages = Image.new("RGBA", (5 * 18, len(FLOWER_COLORS) * 18), (150, 198, 118, 255))
     for r, kind in enumerate(FLOWER_COLORS):

@@ -86,6 +86,8 @@ public struct GameText: Equatable, Sendable {
         case hopHint
         /// The garden (v2.3).
         case gardenHint, pickSeed, splash, planted, forThePool
+        /// The frog, tapped (v2.5).
+        case ribbit
         /// A flower's name (its kind's raw value), shown over its seed packet.
         case flowerName(String)
         case score(Int)

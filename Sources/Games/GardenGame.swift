@@ -22,14 +22,30 @@ public struct GardenGame: Game {
     static let actionLength: Double = 1.2
     /// Left alone this long, Pibbo wanders off to potter about.
     static let wanderAfter: ClosedRange<Double> = 5...9
-    /// Spots he likes to stand: beside each bed, by the shed, on the path.
+    /// Spots he likes to stand: beside each bed, by the shed, on the path, by the pond.
     static let wanderSpots: [(x: Double, y: Double)] = {
         var spots: [(x: Double, y: Double)] = plots.map { p in (x: Double(p.x - 14), y: Double(p.y - 12)) }
         spots.append((x: 126, y: 40))
         spots.append((x: 24, y: 102))
         spots.append((x: 90, y: 76))
+        spots.append((x: 40, y: 100))  // watching the frog
         return spots
     }()
+
+    // Garden life (v2.5). Positions match the background (Tools/generate_sprites.py).
+    /// Where the frog sits on each lily pad (top-left of its 8×6 sprite).
+    static let pads: [(x: Int, y: Int)] = [(61, 102), (77, 105)]
+    static let frogSize = (w: 8, h: 6)
+    static let hopLength: Double = 0.6
+    /// Left alone, the frog hops to the other pad this often.
+    static let frogHopEvery: ClosedRange<Double> = 9...18
+    /// The robin sits on the birdbath's rim here...
+    static let robinPerch = (x: 103, y: 97)
+    /// ...one visit every `robinCycle` seconds (never in rain or snow).
+    static let robinCycle: Double = 40
+    /// The snail's slow crawl along the path (art pixels per second).
+    static let snailSpeed: Double = 1.5
+    static let snailY = 72
 
     public let score = 0
     public let phase: GamePhase = .playing
@@ -51,6 +67,11 @@ public struct GardenGame: Game {
     private var message: (key: GameText.Key, until: Double)?
     private var time: Double = 0
     private var nextWander: Double = 6
+    /// Which lily pad the frog is on, and when its current hop began.
+    public private(set) var frogPad = 0
+    private var frogHopStart: Double?
+    private var nextFrogHop: Double = 12
+    private var frogLandedAt: Double?
     private let random: (ClosedRange<Double>) -> Double
 
     public init(store: GardenStore, clock: GardenClock = GardenClock(), weather: String? = nil, now: @escaping () -> Date = Date.init,
@@ -67,8 +88,20 @@ public struct GardenGame: Game {
         time += dt
         if let p = input.pointer { pointer = p }
         if let tap = input.tap {
-            handle(tap)
+            if picking == nil, frogHopStart == nil, Self.isOnFrog(tap, pad: frogPad) {
+                hopFrog()
+                message = (.ribbit, time + Self.messageLength)
+            } else {
+                handle(tap)
+            }
             nextWander = time + random(Self.wanderAfter)
+        }
+        if let start = frogHopStart, time - start >= Self.hopLength {
+            frogHopStart = nil
+            frogPad = 1 - frogPad
+            frogLandedAt = time
+        } else if frogHopStart == nil, time >= nextFrogHop {
+            hopFrog()
         }
         if target == nil, action == nil, picking == nil, time >= nextWander {
             // Nobody about: he potters off somewhere in the garden.
@@ -118,6 +151,36 @@ public struct GardenGame: Game {
         }
     }
 
+    private mutating func hopFrog() {
+        frogHopStart = time
+        nextFrogHop = time + Self.hopLength + random(Self.frogHopEvery)
+    }
+
+    /// Whether a tap is on the frog sitting on `pad` (a little generous, so it's easy to hit).
+    static func isOnFrog(_ tap: GamePoint, pad: Int) -> Bool {
+        let p = pads[pad]
+        return tap.x >= Double(p.x - 2) && tap.x < Double(p.x + frogSize.w + 2)
+            && tap.y >= Double(p.y - 2) && tap.y < Double(p.y + frogSize.h + 2)
+    }
+
+    /// Where the robin is and which frame it shows `t` seconds into its visit
+    /// (nil while it's away). Flies in, sits and drinks, flies off to the left.
+    static func robin(at t: Double) -> (x: Int, y: Int, frame: Int)? {
+        let flap = Int(t * 8) % 2 == 0 ? 2 : 3
+        switch t {
+        case 0..<2.5:
+            let k = t / 2.5
+            return (Int(170 - Double(170 - robinPerch.x) * k), Int(14 + Double(robinPerch.y - 14) * k), flap)
+        case 2.5..<12:
+            return (robinPerch.x, robinPerch.y, Int(t) % 3 == 0 ? 1 : 0)
+        case 12..<14.5:
+            let k = (t - 12) / 2.5
+            return (Int(Double(robinPerch.x) - 110 * k), Int(Double(robinPerch.y) - 80 * k), flap)
+        default:
+            return nil
+        }
+    }
+
     /// Which plot a tap is on: the soil and the plant above it.
     static func plotIndex(at tap: GamePoint) -> Int? {
         plots.firstIndex { p in
@@ -159,6 +222,27 @@ public struct GardenGame: Game {
                 scene.sprites.append(GameSprite(plot.kind.rawValue, frame: GardenRules.stage(plot, now: at, clock: clock),
                                                 x: p.x + 4, y: p.y - 12))
             }
+        }
+        // The snail on the path, the frog on its lily pad, the robin at the birdbath (v2.5).
+        let crawl = (time * Self.snailSpeed + 30).truncatingRemainder(dividingBy: Double(Playfield.width + 16))
+        scene.sprites.append(GameSprite("snail", frame: Int(time * 1.5) % 2, x: Int(crawl) - 8, y: Self.snailY))
+        if let start = frogHopStart {
+            let k = min((time - start) / Self.hopLength, 1)
+            let from = Self.pads[frogPad], to = Self.pads[1 - frogPad]
+            let x = Double(from.x) + Double(to.x - from.x) * k
+            let y = Double(from.y) + Double(to.y - from.y) * k - 10 * sin(k * .pi)
+            scene.sprites.append(GameSprite("frog", frame: 2, x: Int(x.rounded()), y: Int(y.rounded())))
+        } else {
+            let pad = Self.pads[frogPad]
+            let croak = time.truncatingRemainder(dividingBy: 7) < 0.6
+            scene.sprites.append(GameSprite("frog", frame: croak ? 1 : 0, x: pad.x, y: pad.y))
+            if let landed = frogLandedAt, time - landed < 0.5 {  // rings where it landed
+                scene.sprites.append(GameSprite("ripple", frame: time - landed < 0.25 ? 0 : 1, x: pad.x, y: pad.y + 6))
+            }
+        }
+        if weather != "rain" && weather != "snow",
+           let robin = Self.robin(at: (time + 6).truncatingRemainder(dividingBy: Self.robinCycle)) {
+            scene.sprites.append(GameSprite("robin", frame: robin.frame, x: robin.x, y: robin.y))
         }
         // Two butterflies fluttering over the beds.
         for k in 0..<2 {
