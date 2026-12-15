@@ -68,7 +68,7 @@ final class PetController {
     private var hasGift = false
     private static let seagullVisitsKey = "seagullVisits"
     private static let hasGiftKey = "seagullGiftBrought"
-    /// `--visitor <crab|seagull|fish|friend>`: only that visitor, every few seconds.
+    /// `--visitor <crab|seagull|fish|friend|turtle|jelly|ducks>`: only that visitor, every few seconds.
     private static let forcedVisitor: String? = {
         let args = CommandLine.arguments
         guard let i = args.firstIndex(of: "--visitor"), i + 1 < args.count else { return nil }

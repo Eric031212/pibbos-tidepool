@@ -157,11 +157,69 @@ final class GardenGameTests: XCTestCase {
     }
 }
 
+final class GardenLifeTests: XCTestCase {
+    let dt = 1.0 / 60
+    let fixed = Date(timeIntervalSince1970: 1_800_000_000)
+
+    func tap(_ x: Int, _ y: Int) -> GameInput {
+        var input = GameInput()
+        input.tap = GamePoint(x: Double(x), y: Double(y))
+        return input
+    }
+
+    func testTappingTheFrogMakesItHopToTheOtherPad() {
+        let fixed = self.fixed
+        let store = MemoryGardenStore()
+        var game = GardenGame(store: store, now: { fixed }, random: { $0.upperBound })
+        let pad = GardenGame.pads[0]
+        game.step(tap(pad.x + 3, pad.y + 3), dt: dt)
+        XCTAssertTrue(game.scene.texts.contains { $0.key == .ribbit })
+        XCTAssertEqual(game.scene.sprites.first { $0.name == "frog" }?.frame, 2, "mid-hop")
+        for _ in 0..<Int(GardenGame.hopLength / dt) + 2 { game.step(GameInput(), dt: dt) }
+        XCTAssertEqual(game.frogPad, 1)
+        XCTAssertEqual(store.load(), GardenState(), "the frog is no plot: nothing planted")
+    }
+
+    func testTheFrogHopsOnItsOwnNowAndThen() {
+        let fixed = self.fixed
+        var game = GardenGame(store: MemoryGardenStore(), now: { fixed }, random: { $0.upperBound })
+        for _ in 0..<Int(20 / dt) { game.step(GameInput(), dt: dt) }
+        XCTAssertEqual(game.frogPad, 1)
+    }
+
+    func testTheRobinVisitsTheBirdbathAndStaysHomeInTheRain() {
+        XCTAssertNil(GardenGame.robin(at: 30), "away most of the time")
+        let perched = GardenGame.robin(at: 5)
+        XCTAssertEqual(perched?.x, GardenGame.robinPerch.x)
+        XCTAssertEqual(perched?.y, GardenGame.robinPerch.y)
+        XCTAssertNotNil(GardenGame.robin(at: 1))
+
+        let fixed = self.fixed
+        var dry = GardenGame(store: MemoryGardenStore(), now: { fixed })
+        var wet = GardenGame(store: MemoryGardenStore(), weather: "rain", now: { fixed })
+        dry.step(GameInput(), dt: dt)
+        wet.step(GameInput(), dt: dt)
+        XCTAssertTrue(dry.scene.sprites.contains { $0.name == "robin" }, "it starts the window perched")
+        XCTAssertFalse(wet.scene.sprites.contains { $0.name == "robin" })
+    }
+
+    func testTheSnailCrawlsAlongThePath() {
+        let fixed = self.fixed
+        var game = GardenGame(store: MemoryGardenStore(), now: { fixed })
+        let before = game.scene.sprites.first { $0.name == "snail" }?.x
+        for _ in 0..<Int(4 / dt) { game.step(GameInput(), dt: dt) }
+        let after = game.scene.sprites.first { $0.name == "snail" }?.x
+        XCTAssertNotNil(before)
+        XCTAssertGreaterThan(after ?? 0, before ?? 0)
+    }
+}
+
 final class GardenSheetTests: XCTestCase {
     func testTheSheetHasEverythingTheGardenDraws() throws {
         let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let sheet = try GameSheet(json: Data(contentsOf: repo.appendingPathComponent("Assets/Games/games.json")))
-        let names = ["background", "soil", "panel1", "panel2", "arrows", "pibbo", "seeds", "rain", "snow", "butterfly", "cloud", "glint"] + FlowerKind.allCases.map(\.rawValue)
+        let names = ["background", "soil", "panel1", "panel2", "arrows", "pibbo", "seeds", "rain", "snow", "butterfly", "cloud", "glint",
+                     "frog", "robin", "snail", "ripple"] + FlowerKind.allCases.map(\.rawValue)
         for name in names {
             XCTAssertNotNil(sheet.item(game: GardenGame.id, name: name), "garden.\(name)")
         }

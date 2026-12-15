@@ -82,8 +82,12 @@ public struct GameSprite: Equatable, Sendable {
 public struct GameText: Equatable, Sendable {
     public enum Key: Equatable, Sendable {
         case clickToPlay, escToClose, newBest, timeUp
+        /// Kelp Hop's how-to line (v2.5).
+        case hopHint
         /// The garden (v2.3).
         case gardenHint, pickSeed, splash, planted, forThePool
+        /// The frog, tapped (v2.5).
+        case ribbit
         /// A flower's name (its kind's raw value), shown over its seed packet.
         case flowerName(String)
         case score(Int)

@@ -83,6 +83,13 @@ PALETTE = {
     "0": (110, 150, 214),  # bluebell
     "i": (190, 182, 140),  # winter: dry grass
     "I": (146, 138, 104),  # winter: dry grass, dark
+    "J": (236, 160, 200),  # jellyfish (v2.5)
+    "P": (255, 214, 236),  # jellyfish glow
+    "1": (250, 214, 90),   # duckling
+    "2": (232, 140, 50),   # duck's beak
+    "3": (128, 156, 84),   # turtle shell
+    "4": (88, 112, 60),    # turtle shell, dark
+    "5": (156, 186, 128),  # turtle skin
 }
 
 # The plants' greens per season (flower stem/leaves and the meadow): autumn
@@ -605,6 +612,247 @@ def frame_stargaze(i):
     stars = [[(0, 1), (1, 14)], [(0, 1), (0, 9)], [(1, 14), (0, 9)], [(0, 1), (1, 14), (0, 9)]][i]
     put(g, stars, "X")
     return water(g, i // 2)
+
+
+# ---------------------------------------------------------------- lively days (v2.5)
+# More of Pibbo's own life while he's out: everyday things, a few that follow
+# the weather and season, and more ways to answer when you play with him.
+
+def back_view(g):
+    """The back of his head: the face covered in fur (for a twirl)."""
+    for r in range(3, 8):
+        for c in range(3, 13):
+            if g[r][c] in "lenc":
+                g[r][c] = "b"
+    put(g, [(3, 1), (3, 14)], "d")
+    return g
+
+
+JUGGLE_LOOP = [(6, 14), (2, 14), (0, 11), (0, 7), (0, 3), (2, 0), (6, 0), (8, 2)]
+
+
+def frame_juggle(i):
+    """Everyday: juggles two little balls over his head, eyes following them."""
+    g = base()
+    remove_shell(g)
+    eyes(g, "up")
+    g = shift(g, 1)
+    for k, ball in ((2 * i, "M"), (2 * i + 4, "0")):
+        r, c = JUGGLE_LOOP[k % 8]
+        stamp(g, r, c, [ball * 2, ball * 2])
+    put(g, [(10, 3), (10, 12)] if i % 2 == 0 else [(11, 3), (9, 12)], "p")
+    return water(g, i // 2)
+
+
+def frame_blowbubble(i):
+    """Everyday: blows one big soap bubble until it pops."""
+    g = base()
+    eyes(g, "closed" if i < 3 else "open")
+    put(g, [(7, 7), (7, 8)], "e")  # lips pursed
+    if i == 0:
+        put(g, [(6, 10), (7, 10)], "u")
+    elif i == 1:
+        put(g, [(5, 10), (5, 11), (6, 9), (6, 12), (7, 9), (7, 12), (8, 10), (8, 11)], "u")
+        put(g, [(6, 11)], "X")
+    elif i == 2:
+        ring = [(3, 11), (3, 12), (3, 13), (4, 10), (4, 14), (5, 9), (5, 15), (6, 9), (6, 15),
+                (7, 9), (7, 15), (8, 10), (8, 14), (9, 11), (9, 12), (9, 13)]
+        put(g, ring, "u")
+        put(g, [(4, 12), (5, 11)], "X")
+    else:  # pop!
+        put(g, [(2, 11), (3, 15), (5, 9), (9, 14), (8, 10), (1, 13)], "W")
+        mouth(g, 1)
+    return water(g, i // 2)
+
+
+def frame_slurp(i):
+    """Everyday: slurps a long kelp noodle, cheeks puffing at the end."""
+    g = base()
+    remove_shell(g)
+    eyes(g, "closed")
+    strand = [(12, 9), (11, 10), (10, 10), (9, 9), (8, 8)]
+    length = [5, 4, 2, 0][i]
+    put(g, strand[len(strand) - length:], "k")
+    put(g, [(7, 7), (7, 8)], "e" if i < 3 else "d")
+    if length:
+        put(g, [(10, 11)] if length > 2 else [(9, 10)], "p")
+    if i == 3:
+        put(g, [(6, 3), (6, 4), (6, 11), (6, 12)], "c")  # puffed, happy cheeks
+        put(g, [(2, 14)], "m")
+    return water(g, i // 2)
+
+
+def frame_hiccup(i):
+    """Everyday: a little hiccup that bounces him up, and a bubble pops out."""
+    g = base()
+    up = i == 1
+    eyes(g, "open" if up else "lazy")
+    if up:
+        mouth(g, 1)
+    g = shift(g, 0 if up else 1)
+    put(g, [[], [(1, 14), (0, 13)], [(4, 11)], [(2, 12)]][i], "u" if i else "W")
+    if up:
+        put(g, [(0, 2), (1, 2), (3, 2)], "m")  # !
+    return water(g, i // 2)
+
+
+def frame_peekaboo(i):
+    """Everyday: ducks under the water and pops back up. Peekaboo!"""
+    if i in (2, 3):  # under: only bubbles
+        g = water(blank(), i)
+        put(g, [(14, c) for c in range(5, 11)], "x")
+        put(g, [[(12, 7)], [(11, 8), (12, 6)]][i - 2], "u")
+        return g
+    g = base()
+    if i == 0:
+        eyes(g, "lazy")
+        g = water(shift(g, 7), 0)
+        return g
+    if i == 1:
+        eyes(g, "closed")
+        g = water(shift(g, 11), 1)
+        put(g, [(12, 4), (12, 11)], "W")
+        return g
+    eyes(g, "closed")
+    mouth(g, 1)
+    put(g, [(6, 3), (6, 12)], "c")
+    g = water(shift(g, 0 if i == 4 else 1), i)
+    if i == 4:
+        splash(g, wide=True)
+        put(g, [(1, 1), (0, 14)], "W")
+    return g
+
+
+def frame_hello(i):
+    """Waves hello at you, smiling (also when ducklings paddle by)."""
+    g = base()
+    eyes(g, "closed")
+    put(g, [(6, 3), (6, 12)], "c")
+    col = [12, 13, 12, 11][i]
+    stamp(g, 1, col - 1, ["opo", "opp", ".bbo", ".bbo"])
+    return water(g, i // 2)
+
+
+def frame_twirl(i):
+    """Everyday: a slow twirl in the water, rings spreading."""
+    g = base()
+    if i == 0:
+        eyes(g, "closed")
+    elif i == 1:  # turning: face to his left
+        put(g, [(4, 3), (4, 4), (4, 8), (4, 9)], "e")
+    elif i == 2:
+        remove_shell(g)
+        back_view(g)
+    else:  # coming round on the other side
+        put(g, [(4, 6), (4, 7), (4, 11), (4, 12)], "e")
+    g = water(g, i)
+    put(g, [[(12, 1), (12, 14)], [(12, 0), (13, 2), (12, 15)], [(13, 0), (13, 15)], [(12, 2), (12, 13)]][i], "W")
+    return g
+
+
+def frame_leafbrella(i):
+    """Rain: holds a big leaf over his head like an umbrella."""
+    g = base()
+    eyes(g, "lazy")
+    g = shift(g, 1)
+    stamp(g, 0, 1, ["...kkkkkkkk...", ".kkkkkKKkkkkk.", "kk..........kk"])
+    put(g, [(r, 14) for r in range(2, 8)], "K")
+    put(g, [(8, 13), (8, 14)], "p")
+    drops = [[(3, 0), (5, 15)], [(4, 0), (0, 0)], [(6, 0), (1, 15)], [(1, 0), (3, 15)]][i]
+    put(g, drops, "w")
+    return water(g, i)
+
+
+def frame_snowball(i):
+    """Snow: pats a little snowball together on his belly."""
+    g = base()
+    remove_shell(g)
+    eyes(g, "closed" if i % 2 else "lazy")
+    size = [0, 1, 1, 2][i]
+    ball = [["XX"], [".XX.", "XzXX"], [".XX.", "XzXX"], [".XXX.", "XXzXX", ".XXX."]][i]
+    stamp(g, 9 - (size == 2), 6 if size else 7, ball)
+    put(g, [(9, 5), (9, 10)] if i % 2 == 0 else [(10, 5), (10, 10)], "p")
+    flakes = [[(0, 2), (3, 14)], [(1, 2), (4, 14)], [(2, 1), (0, 13)], [(3, 1), (1, 13)]][i]
+    put(g, flakes, "X")
+    return water(g, i // 2)
+
+
+def frame_fireflies(i):
+    """Summer nights: fireflies blink around him; one lands on his nose."""
+    g = base()
+    eyes(g, "up" if i < 3 else "closed")
+    glow = [[(1, 2), (0, 13)], [(2, 1), (1, 13), (0, 7)], [(0, 3), (2, 14), (1, 8)], [(1, 1), (0, 14)]][i]
+    put(g, glow, "y")
+    put(g, [[(0, 3)], [(3, 0)], [(2, 2)], [(2, 15)]][i], "Y")
+    if i == 3:
+        put(g, [(4, 7)], "y")  # on his nose
+        put(g, [(6, 3), (6, 12)], "c")
+    return water(g, i // 2)
+
+
+def frame_butterfly(i):
+    """Spring and summer days: a butterfly lands on his nose; he goes cross-eyed."""
+    g = base()
+    path = [(0, 13), (2, 11), (1, 9), (4, 7)]
+    r, c = path[i]
+    wings = ["f.f", ".K."] if i % 2 == 0 else [".f.", "fKf"]
+    stamp(g, r, c - 1, wings)
+    if i == 3:
+        put(g, [(3, 6), (4, 6), (3, 9), (4, 9)], "e")  # looking at his nose
+    else:
+        eyes(g, "up")
+    return water(g, i // 2)
+
+
+def frame_cloudwatch(i):
+    """Cloudy days: watches a little cloud drift over, pointing at it."""
+    g = base()
+    eyes(g, "up")
+    if i >= 2:
+        mouth(g, 1)
+    g = shift(g, 2)
+    stamp(g, 0, [10, 8, 6, 4][i] - 1, [".XXX.", "XXWXX"])
+    stamp(g, 3, 13, ["p", "b"])
+    return water(g, i // 2)
+
+
+def frame_giggle(i):
+    """Rubbed: wriggles and giggles, cheeks pink."""
+    g = base()
+    eyes(g, "closed")
+    put(g, [(6, 3), (6, 4), (6, 11), (6, 12)], "c")
+    mouth(g, 1 if i % 2 else 0)
+    if i % 2 == 0:
+        put(g, [(7, 7), (7, 8)], "c")
+    g = nudge(g, [0, 1, 0, -1][i])
+    put(g, [[(1, 1)], [(0, 14), (2, 15)], [(0, 1), (2, 0)], [(1, 14)]][i], "m")
+    return water(g, i // 2)
+
+
+def frame_purr(i):
+    """Rubbed: eyes shut, content, little hearts floating up."""
+    g = base()
+    eyes(g, "closed")
+    put(g, [(6, 3), (6, 12)], "c")
+    heart = ["f.f", ".f."]
+    stamp(g, [3, 2, 1, 0][i], 13, heart)
+    stamp(g, [1, 0, 3, 2][i], 0, heart)
+    return water(shift(g, [0, 0, 1, 1][i]), i // 2)
+
+
+def frame_splashback(i):
+    """A splash beside him: he splashes back, paws flicking water to the left."""
+    g = base()
+    eyes(g, "closed" if i else "open")
+    mouth(g, 1)
+    put(g, [(9, 2), (9, 3)] if i == 0 else [(8, 1), (8, 2), (9, 2)], "p")
+    spray = [[(12, 1)],
+             [(7, 0), (9, 0), (10, 1), (11, 0)],
+             [(4, 1), (5, 0), (7, 0), (8, 0), (6, 2)],
+             [(2, 0), (3, 1), (5, 0), (9, 0)]][i]
+    put(g, spray, "W")
+    put(g, [[], [(8, 0)], [(6, 1), (3, 0)], [(4, 0), (1, 1)]][i], "u")
+    return water(g, i)
 
 
 # ---------------------------------------------------------------- moves while listening (v2.2)
@@ -1605,6 +1853,79 @@ def visit_friend():
     return frames, path, 3
 
 
+# ---- more visitors (v2.5)
+
+TURTLE = [["...4444....", "..433433...", ".43343343.55", "5.4444444.5e", ".5......5..."],
+          ["...4444....", "..433433...", ".43343343.55", "..4444444.5e", "5.......5..."]]
+
+
+def turtle_frame(i, sink=0):
+    g = blank()
+    stamp(g, 8 + sink, 0, TURTLE[i % 2])
+    for r in range(13, SIZE):
+        g[r] = ["."] * SIZE  # under the surface: the pool's own water hides it
+    if sink:
+        put(g, [(12, 3 + sink), (11 - sink, 5)], "u")
+    return g
+
+
+def visit_turtle():
+    """A sea turtle paddles slowly over to Pibbo, rests a moment, dives away."""
+    swim_in = list(range(-12, 20, 2))
+    frames = [turtle_frame(i) for i in range(len(swim_in))]
+    frames += [turtle_frame(i // 2) for i in range(6)]
+    frames += [turtle_frame(0, sink) for sink in (1, 2, 3, 4, 5)]
+    path = swim_in + [swim_in[-1]] * 6 + [swim_in[-1]] * 5
+    return frames, path, 4
+
+
+JELLY = [".PPP.", "PJPJP", "JJJJJ"]
+JELLY_LEGS = [["J.J.J", ".J.J."], [".J.J.", "J.J.J"]]
+
+
+def jelly_frame(i, top):
+    """A glowing jellyfish bobbing at the surface, tentacles in the water."""
+    g = blank()
+    stamp(g, top, 5, JELLY)
+    stamp(g, top + 3, 5, JELLY_LEGS[i % 2])
+    if i % 2:
+        put(g, [(top - 1, 4), (top + 1, 11)], "P")  # its glow
+    return g
+
+
+def visit_jelly():
+    """Night: a glowing jellyfish rises beside Pibbo, bobs a while, sinks."""
+    tops = [14, 12, 11, 10] + [10, 9, 10, 11, 10, 9, 10, 11] * 2 + [11, 12, 14]
+    frames = [jelly_frame(i, top) for i, top in enumerate(tops)]
+    return frames, [18] * len(frames), 3
+
+
+DUCK = ["....XX.", "...XXe2", "X..XX..", "XXXXXX.", ".XXXX.."]
+DUCKLING = ["..12", "111.", ".11."]
+
+
+def duck_frame(i, back=False):
+    """A duck and two ducklings paddling along, bobbing out of step."""
+    g = blank()
+    stamp(g, 8 + (i % 2), 9, DUCK)
+    stamp(g, 10 + ((i + 1) % 2), 4, DUCKLING)
+    stamp(g, 10 + (i % 2), 0, DUCKLING)
+    put(g, [(12, 9 + (i % 2) * 2), (12, 15)] if i % 2 else [(12, 1), (12, 5)], "W")  # ripples
+    if back:
+        g = [row[::-1] for row in g]
+    return g
+
+
+def visit_ducks():
+    """Spring and summer: a duck leads her ducklings past; Pibbo waves."""
+    paddle_in = list(range(-16, 18, 2))
+    frames = [duck_frame(i) for i in range(len(paddle_in))]
+    frames += [duck_frame(i // 2) for i in range(8)]
+    frames += [duck_frame(i, back=True) for i in range(len(paddle_in))]
+    path = paddle_in + [paddle_in[-1]] * 8 + paddle_in[::-1]
+    return frames, path, 4
+
+
 VISIT_WRAP = 8  # long visits wrap onto further rows, 8 frames per row (keeps the sheet narrow)
 
 VISITORS = {
@@ -1613,6 +1934,9 @@ VISITORS = {
     "seagullGift": visit_seagull_gift,
     "fish": visit_fish,
     "friend": visit_friend,
+    "turtle": visit_turtle,
+    "jelly": visit_jelly,
+    "ducks": visit_ducks,
 }
 
 
@@ -2016,6 +2340,22 @@ ACTIONS = {
     "leaf": (frame_leaf, 4, 2),
     "petal": (frame_petal, 4, 2),
     "stargaze": (frame_stargaze, 4, 2),
+    # lively days (v2.5): everyday, by weather and season, and answers to play
+    "juggle": (frame_juggle, 4, 5),
+    "blowbubble": (frame_blowbubble, 4, 2),
+    "slurp": (frame_slurp, 4, 3),
+    "hiccup": (frame_hiccup, 4, 3),
+    "peekaboo": (frame_peekaboo, 6, 4),
+    "hello": (frame_hello, 4, 5),
+    "twirl": (frame_twirl, 4, 4),
+    "leafbrella": (frame_leafbrella, 4, 4),
+    "snowball": (frame_snowball, 4, 3),
+    "fireflies": (frame_fireflies, 4, 2),
+    "butterfly": (frame_butterfly, 4, 2),
+    "cloudwatch": (frame_cloudwatch, 4, 1),
+    "giggle": (frame_giggle, 4, 6),
+    "purr": (frame_purr, 4, 3),
+    "splashback": (frame_splashback, 4, 6),
 }
 
 
@@ -2171,6 +2511,16 @@ ICONS = {
            ".mmm.....", "..mmm....", "...mmmm..", "........."],
     "🎮": [".........", ".........", ".ooooooo.", "oHHHHHHHo", "oHuHHHmHo", "ouuuHmHMo",
            "oHuHHHMHo", "oHHoooHHo", ".oo...oo."],
+    "🐢": [".........", ".........", "..4444...", ".433334.5", "43343345e", ".444444..",
+           ".5....5..", ".........", "........."],
+    "🪼": [".........", "...PPP...", "..PJPJP..", "..JJJJJ..", "..J.J.J..", "...J.J...",
+           "..J.J.J..", ".........", "........."],
+    "🦆": [".........", "....XX...", "...XXe2..", "X..XX....", "XXXXXX...", ".XXXX....",
+           "wwwwwwww.", ".........", "........."],
+    "🌿": ["......k..", ".....kK..", "..k..K...", ".kK.kK.k.", "..K.K.kK.", "..KkK.K..",
+           "...KKK...", "....K....", "....K...."],
+    "🐸": [".........", ".kk...kk.", "kXek.kXek", "kkkkkkkkk", "kkKKKKKkk", ".kkkkkkk.",
+           "kk.....kk", ".........", "........."],
     "❄": ["....x....", ".x..x..x.", "..x.x.x..", "...xxx...", "xxxxxxxxx",
           "...xxx...", "..x.x.x..", ".x..x..x.", "....x...."],
 }
@@ -3000,6 +3350,27 @@ FLOWER_COLORS = {  # kind -> (main, dark, centre)
 }
 
 
+# Garden life (v2.5): must match Games/GardenGame.swift (pond, pads, birdbath).
+GARDEN_POND = (72, 110)          # centre of the pond
+GARDEN_PADS = [(61, 102), (77, 105)]  # top-left of the frog sitting on each pad (pad drawn under its feet)
+GARDEN_BIRDBATH = (104, 102)     # top-left of the birdbath
+GARDEN_FROG = [
+    [".kk..kk.", "kek..kek", "kkkkkkkk", "kKkkkkKk", "kkKKKKkk", "K.K..K.K"],          # sitting
+    [".kk..kk.", "kek..kek", "kkkkkkkk", "kKkkkkKk", "kkuuuukk", "K.KuuK.K"],          # croaking
+    [".kk..kk.", "kek..kek", "kkkkkkkk", ".kKkkKk.", "K.k..k.K", "K......K"],          # hopping
+]
+GARDEN_ROBIN = [
+    [".DD....", "meDD...", ".DMDDD.", ".DMMDDD", "..m.m.."],   # sitting on the rim
+    [".......", ".DD....", "meDDDD.", ".DMMDDD", "..m.m.."],   # dipping its beak
+    ["...D..D", "....DD.", "meDDDD.", ".DMD...", "......."],   # flying, wings up
+    [".......", ".......", "meDDDD.", ".DMDD..", "..D..D."],   # flying, wings down
+]
+GARDEN_SNAIL = [
+    ["..LLL..U", ".LEELL.U", ".LELEL.U", ".LLLLLUU", "UUUUUUUU"],
+    ["..LLL..U", ".LEELLU.", ".LELELU.", ".LLLLLUU", "UUUUUUU."],
+]
+
+
 def garden_background():
     """Sky, a strip of sea, sand, a little fence, the shed, a stone path,
     bushes and wildflowers on the grass. Clouds and glints are sprites (they move)."""
@@ -3075,9 +3446,24 @@ def garden_background():
     bush = ["...kkkk...", ".kkkKkkkk.", "kkkkkkKkkk", "kKkkfkkkkk", "kkkkkkkKkk", ".kkKkkkkk."]
     img.alpha_composite(to_image(bush, GARDEN_PALETTE), (150, 84))
     img.alpha_composite(to_image([r.replace("f", "M") for r in bush], GARDEN_PALETTE), (146, 108))
+    # a little pond with two lily pads (v2.5; the frog is a sprite)
+    for y in range(GARDEN_POND[1] - 7, GARDEN_POND[1] + 8):
+        for x in range(GARDEN_POND[0] - 17, GARDEN_POND[0] + 18):
+            d = ((x - GARDEN_POND[0]) / 16) ** 2 + ((y - GARDEN_POND[1]) / 6.5) ** 2
+            if d <= 0.8:
+                c = "W" if (x * 7 + y * 3) % 19 == 0 else "w" if y < GARDEN_POND[1] + 2 else "x"
+                px[x, y] = PALETTE[c] + (255,)
+            elif d <= 1.05:
+                px[x, y] = GARDEN_PALETTE["r" if (x + y) % 3 else "R"] + (255,)
+    for (x, y) in GARDEN_PADS:
+        img.alpha_composite(to_image([".KKKKKK.", "KKKkKKKK", ".KKKKKK."], GARDEN_PALETTE), (x, y + 5))
+    # a stone birdbath (the robin that visits is a sprite)
+    birdbath = [".rrrrrrrrrr.", "rwwwWwwwwwwr", ".RRRRRRRRRR.", "....rRRr....", ".....rR.....",
+                ".....rR.....", ".....rR.....", ".....rR.....", "....rrRR....", "...RRRRRR..."]
+    img.alpha_composite(to_image(birdbath, GARDEN_PALETTE), GARDEN_BIRDBATH)
     # clusters of wildflowers away from the beds and the path
     for (x, y, c) in ((50, 58, "f"), (98, 56, "X"), (140, 66, "m"), (10, 66, "8"), (50, 86, "X"), (100, 88, "f"),
-                      (142, 100, "m"), (50, 112, "f"), (98, 110, "8"), (12, 108, "X"), (124, 114, "f"), (12, 88, "m")):
+                      (142, 100, "m"), (98, 112, "8"), (12, 108, "X"), (124, 114, "f"), (12, 88, "m")):
         for dx, dy in ((0, 0), (2, 1), (1, -1)):
             px[x + dx, y + dy] = GARDEN_PALETTE[c] + (255,)
         px[x + 1, y + 1] = GARDEN_PALETTE["K"] + (255,)
@@ -3214,7 +3600,52 @@ def garden_items():
                              garden_butterfly("m", True), garden_butterfly("m", False)]),
               ("cloud", [to_image(["...XXX....", ".XXXXXXX..", "XXXXXXXXXX"], {"X": (250, 252, 255)})]),
               ("glint", [to_image([".W.", "WXW", ".W."], GARDEN_PALETTE), to_image(["...", ".W.", "..."], GARDEN_PALETTE)])]
+    # garden life (v2.5): a frog on the lily pads, a robin at the birdbath, a snail on the path
+    items += [("frog", [to_image(f, GARDEN_PALETTE) for f in GARDEN_FROG]),
+              ("robin", [to_image(f, GARDEN_PALETTE) for f in GARDEN_ROBIN]),
+              ("snail", [to_image(f, GARDEN_PALETTE) for f in GARDEN_SNAIL]),
+              ("ripple", [to_image([".WWWWWW.", "W......W"], GARDEN_PALETTE), to_image(["W.WWWW.W", "........"], GARDEN_PALETTE)])]
     return items
+
+
+# ---- Kelp Hop 🌿 (v2.5): Pibbo swims along and hops over driftwood and kelp
+
+KELP_PIBBO = [
+    # swimming, paws paddling (18x11, facing right)
+    ["...........oooo...", "..........obbbbo..", ".........obbebblo.", ".........obbblllno", ".........obbcllo..",
+     "..oooooooobbbllo..", ".obbbbbbbbbbbbo...", "obbbbbbbbbbbbbo...", "dobbbbbbbbbbbo....", ".dopp.ooooo.ppo...",
+     "..W.........W....."],
+    ["...........oooo...", "..........obbbbo..", ".........obbebblo.", ".........obbblllno", ".........obbcllo..",
+     "..oooooooobbbllo..", ".obbbbbbbbbbbbo...", "obbbbbbbbbbbbbo...", "dobbbbbbbbbbbo....", ".do.ppooooopp.o...",
+     "W.........W......."],
+    # hopping: stretched out, paws tucked, eyes shut with joy
+    ["...........oooo...", "..........obbbbo..", ".........obebebllo", ".........obbblllno", ".........obbcllo..",
+     "..oooooooobbbllo..", ".obbbbbbbbbbbbbo..", "dobbbbbbbbbbbbo...", ".oobbbbbbbbbbo....", "...oppooooppo.....",
+     ".................."],
+]
+KELP_LOG = [
+    [".oooooooooooooo.", "oUUUUDUUUUUUDUoo", "oUDUUUUUUDUUUoDo", "oUUUUUUDUUUUUoDo", ".oooooooooooooo.", "................"],
+    ["................", ".oooooooooooooo.", "oUUUUDUUUUUUDUoo", "oUDUUUUUUDUUUoDo", "oUUUUUUDUUUUUoDo", ".oooooooooooooo."],
+]
+KELP_CLUMP = [
+    ["....k.......", "...kk...k...", "...k...kk...", "..kK...k..k.", "..kK..kK.kk.", "..Kk..kK.k..",
+     ".kK..kKk.Kk.", ".kK..Kk..K..", "..K.kK..kK..", "..KkK..kK...", "...KK.kKk...", "...KKkKK....",
+     "...KKKKK....", "....KKK....."],
+    [".....k......", "....kk..k...", "...kk...kk..", "...kK..kk..k", "..kK..kK..k.", "..Kk.kK..kK.",
+     ".kK..Kk..K..", ".kK.kKk.kK..", "..K.kK..kK..", "..KkK..kK...", "...KK.kKk...", "...KKkKK....",
+     "...KKKKK....", "....KKK....."],
+]
+KELP_FOAM = [["WWWW.WW."], ["WW.WWW.."]]
+
+
+def kelphop_items():
+    """name -> frames (images), for Kelp Hop's own art."""
+    return [
+        ("pibbo", [to_image(f) for f in KELP_PIBBO]),
+        ("log", [to_image(f) for f in KELP_LOG]),
+        ("kelp", [to_image(f) for f in KELP_CLUMP]),
+        ("foam", [to_image(f) for f in KELP_FOAM]),
+    ]
 
 
 def build_games():
@@ -3243,8 +3674,12 @@ def build_games():
     for name, frames in garden:
         garden_rows.append((name, frames, y))
         y += frames[0].height
+    kelp_rows = []
+    for name, frames in kelphop_items():
+        kelp_rows.append((name, frames, y))
+        y += frames[0].height
     sheet = Image.new("RGBA", (width, y), (0, 0, 0, 0))
-    for name, frames, top in garden_rows:
+    for name, frames, top in garden_rows + kelp_rows:
         for i, frame in enumerate(frames):
             sheet.alpha_composite(frame, (i * frame.width, top))
     catch_meta = {}
@@ -3278,6 +3713,12 @@ def build_games():
             "bubblePop.background": {"x": 0, "y": y_bg, "w": GAME_W, "h": GAME_H, "frames": 1},
             "bubblePop.pibbo": {"x": 0, "y": y_pibbo, "w": SIZE, "h": 8, "frames": 4},
             **catch_meta,
+            # Kelp Hop shares the sea and Shell Catch's treats and effects
+            "kelpHop.background": {"x": 0, "y": y_bg, "w": GAME_W, "h": GAME_H, "frames": 1},
+            **{f"kelpHop.{name}": catch_meta[f"shellCatch.{name}"]
+               for name in ("shell", "starfish", "golden", "sparkle", "splash", "dizzy")},
+            **{f"kelpHop.{name}": {"x": 0, "y": top, "w": frames[0].width, "h": frames[0].height, "frames": len(frames)}
+               for name, frames, top in kelp_rows},
             **{f"garden.{name}": {"x": 0, "y": top, "w": frames[0].width, "h": frames[0].height, "frames": len(frames)}
                for name, frames, top in garden_rows},
         },
@@ -3302,6 +3743,20 @@ def build_games():
         bubbles.alpha_composite(pop_art[name][0 if name != "pop" else 1], (PLAYFIELD_X + x, PLAYFIELD_Y + y))
     bubbles.resize((CHROME_W * 4, CHROME_H * 4), Image.NEAREST).save(GAMES_DIR / "preview-bubblepop.png")
 
+    # Kelp Hop mid-round: a hop over the kelp, a log on its way, treats
+    kelp = dict((name, frames) for name, frames, _ in kelp_rows)
+    hop = chrome.copy()
+    hop.alpha_composite(background, (PLAYFIELD_X, PLAYFIELD_Y))
+    for k in range(5):
+        hop.alpha_composite(kelp["foam"][k % 2], (PLAYFIELD_X + 6 + k * 32, PLAYFIELD_Y + 103 + (k % 2) * 5))
+    hop.alpha_composite(kelp["kelp"][0], (PLAYFIELD_X + 34, PLAYFIELD_Y + 91))
+    hop.alpha_composite(kelp["pibbo"][2], (PLAYFIELD_X + 24, PLAYFIELD_Y + 74))
+    hop.alpha_composite(catch["starfish"][0], (PLAYFIELD_X + 34, PLAYFIELD_Y + 60))
+    hop.alpha_composite(kelp["log"][0], (PLAYFIELD_X + 96, PLAYFIELD_Y + 99))
+    hop.alpha_composite(catch["shell"][0], (PLAYFIELD_X + 138, PLAYFIELD_Y + 92))
+    hop.alpha_composite(catch["golden"][0], (PLAYFIELD_X + 98, PLAYFIELD_Y + 70))
+    hop.resize((CHROME_W * 4, CHROME_H * 4), Image.NEAREST).save(GAMES_DIR / "preview-kelphop.png")
+
     # the garden with something in every stage
     art = dict((name, frames) for name, frames, _ in garden_rows)
     view = chrome.copy()
@@ -3311,6 +3766,9 @@ def build_games():
         view.alpha_composite(art["soil"][1 if k % 2 else 0], (PLAYFIELD_X + px_, PLAYFIELD_Y + py_))
         view.alpha_composite(art[kind][4 if k < 4 else k - 3], (PLAYFIELD_X + px_ + 4, PLAYFIELD_Y + py_ - 12))
     view.alpha_composite(art["pibbo"][4], (PLAYFIELD_X + 54, PLAYFIELD_Y + 52))
+    view.alpha_composite(art["frog"][1], (PLAYFIELD_X + GARDEN_PADS[0][0], PLAYFIELD_Y + GARDEN_PADS[0][1]))
+    view.alpha_composite(art["robin"][0], (PLAYFIELD_X + 103, PLAYFIELD_Y + 97))
+    view.alpha_composite(art["snail"][0], (PLAYFIELD_X + 40, PLAYFIELD_Y + 72))
     view.resize((CHROME_W * 4, CHROME_H * 4), Image.NEAREST).save(GAMES_DIR / "preview-garden.png")
     stages = Image.new("RGBA", (5 * 18, len(FLOWER_COLORS) * 18), (150, 198, 118, 255))
     for r, kind in enumerate(FLOWER_COLORS):

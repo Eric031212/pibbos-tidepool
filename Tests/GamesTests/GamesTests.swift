@@ -368,7 +368,9 @@ final class CatalogAndSheetTests: XCTestCase {
                 fits(item, "\(entry.id).\(name)")
             }
             let extras: [String: [String]] = [ShellCatch.id: ShellCatch.Kind.allCases.map(\.rawValue) + ["sparkle", "splash", "dizzy"],
-                                              BubblePop.id: BubblePop.Kind.allCases.map(\.rawValue) + ["pop"]]
+                                              BubblePop.id: BubblePop.Kind.allCases.map(\.rawValue) + ["pop"],
+                                              KelpHop.id: KelpHop.Obstacle.allCases.map(\.rawValue) + KelpHop.Treat.allCases.map(\.rawValue)
+                                                + ["sparkle", "splash", "dizzy", "foam"]]
             for name in extras[entry.id] ?? [] {
                 XCTAssertNotNil(sheet.item(game: entry.id, name: name), "\(entry.id).\(name) missing from games.json")
             }

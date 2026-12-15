@@ -156,7 +156,14 @@ public struct Brain {
             isUserAway = false
             lastInteraction = now
             switch presence {
-            case .hidden: setPresence(.peek(until: now.addingTimeInterval(config.hoverPeek)), at: now)
+            case .hidden:
+                if chance(config.helloChance) {
+                    // Now and then he comes up waving (v2.5).
+                    setPresence(.chill(hideAt: now.addingTimeInterval(config.hideAfterNoInteraction)), at: now)
+                    reaction = ("hello", now.addingTimeInterval(config.helloDuration))
+                } else {
+                    setPresence(.peek(until: now.addingTimeInterval(config.hoverPeek)), at: now)
+                }
             case .peek: break
             case .chill, .appearance: setPresence(.chill(hideAt: now.addingTimeInterval(config.hideAfterNoInteraction)), at: now)
             }
@@ -312,7 +319,7 @@ public struct Brain {
             guard !isQuiet else { break }
             interact(at: now)
             holdingPaw = false
-            reaction = ("backfloat", now.addingTimeInterval(config.backfloatDuration))
+            reaction = (pick(config.rubReactions) ?? "backfloat", now.addingTimeInterval(config.backfloatDuration))
 
         case .holdBegan:
             guard !isQuiet else { break }
@@ -326,7 +333,11 @@ public struct Brain {
             // Only reachable while the flower (and so Pibbo) is showing.
             guard !isQuiet else { break }
             interact(at: now)
-            reaction = ("look", now.addingTimeInterval(config.lookDuration))
+            if chance(config.splashBackChance) {
+                reaction = ("splashback", now.addingTimeInterval(config.splashBackDuration))  // v2.5
+            } else {
+                reaction = ("look", now.addingTimeInterval(config.lookDuration))
+            }
 
         case .suspended(let reason):
             callPeekUntil = nil
@@ -562,9 +573,20 @@ public struct Brain {
     }
 
     private func pickAction() -> String? {
-        guard !availableActions.isEmpty else { return nil }
-        let index = Int(random(0...Double(availableActions.count - 1)).rounded())
-        return availableActions[min(max(index, 0), availableActions.count - 1)]
+        pick(availableActions)
+    }
+
+    /// One of `options` at random (nil if there are none).
+    private func pick(_ options: [String]) -> String? {
+        guard !options.isEmpty else { return nil }
+        let index = Int(random(0...Double(options.count - 1)).rounded())
+        return options[min(max(index, 0), options.count - 1)]
+    }
+
+    /// True with probability `p`. Counted from the top of the range, so the
+    /// tests' "lowest value" randomness never triggers the extras.
+    private func chance(_ p: Double) -> Bool {
+        p > 0 && random(0...1) >= 1 - p
     }
 
     private mutating func refreshOutput() {

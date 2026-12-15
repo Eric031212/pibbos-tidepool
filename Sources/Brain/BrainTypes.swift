@@ -170,6 +170,15 @@ public struct BrainConfig: Sendable {
     public var backfloatDuration: TimeInterval = 4
     /// Looking at a splash.
     public var lookDuration: TimeInterval = 1.5
+    /// How he answers a rub (v2.5): rolls onto his back, giggles or purrs,
+    /// picked at random each time (each lasts `backfloatDuration`).
+    public var rubReactions: [String] = ["backfloat", "giggle", "purr"]
+    /// Chance that a splash beside him gets a splash back instead of a look (v2.5).
+    public var splashBackChance: Double = 0.35
+    public var splashBackDuration: TimeInterval = 1.6
+    /// Chance that he waves hello when the cursor brings him up (v2.5).
+    public var helloChance: Double = 0.25
+    public var helloDuration: TimeInterval = 2
     /// A message in a bottle drifts in every few days...
     public var bottleInterval: ClosedRange<TimeInterval> = (2 * 86_400)...(4 * 86_400)
     /// ...and drifts off again if nobody opens it.

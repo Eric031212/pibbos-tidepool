@@ -115,6 +115,31 @@ final class WorldTests: XCTestCase {
         XCTAssertTrue(unknownWeather.contains("petal"))
     }
 
+    func testLivelyDays() {
+        let anyDay = ActionRules.actions(for: WorldContext(timeOfDay: .day, season: .autumn, weather: .cloudy))
+        for action in ActionRules.lively { XCTAssertTrue(anyDay.contains(action), action) }
+        XCTAssertTrue(anyDay.contains("cloudwatch"))
+
+        let rainy = ActionRules.actions(for: WorldContext(timeOfDay: .day, season: .autumn, weather: .rain))
+        XCTAssertTrue(rainy.contains("leafbrella"))
+
+        let snowy = ActionRules.actions(for: WorldContext(timeOfDay: .day, season: .winter, weather: .snow))
+        XCTAssertTrue(snowy.contains("snowball"))
+
+        let summerNight = ActionRules.actions(for: WorldContext(timeOfDay: .night, season: .summer, weather: .clear))
+        XCTAssertTrue(summerNight.contains("fireflies"))
+        XCTAssertFalse(summerNight.contains("butterfly"), "butterflies sleep at night")
+        XCTAssertFalse(ActionRules.actions(for: WorldContext(timeOfDay: .night, season: .winter, weather: .clear)).contains("fireflies"))
+
+        let springDay = ActionRules.actions(for: WorldContext(timeOfDay: .day, season: .spring, weather: .clear))
+        XCTAssertTrue(springDay.contains("butterfly"))
+
+        // the moment's own things still come up often next to the everyday ones
+        let sunny = ActionRules.actions(for: WorldContext(timeOfDay: .day, season: .autumn, weather: .clear))
+        let share = Double(sunny.filter { $0 == "sunbathe" }.count) / Double(sunny.count)
+        XCTAssertGreaterThan(share, 0.2)
+    }
+
     func testGardenGrowsAndStops() {
         XCTAssertEqual(Garden.stage(daysSinceFirstLaunch: 0, stageCount: 6), 0)
         XCTAssertEqual(Garden.stage(daysSinceFirstLaunch: 1.5, stageCount: 6), 1)
@@ -182,11 +207,11 @@ final class MoonPhaseTests: XCTestCase {
 final class VisitorRulesTests: XCTestCase {
     func testWhoComesWhen() {
         let sunny = Visitors.candidates(for: WorldContext(timeOfDay: .day, season: .summer, weather: .clear))
-        XCTAssertEqual(Set(sunny), ["crab", "seagull", "fish", "friend"])
+        XCTAssertEqual(Set(sunny), ["crab", "seagull", "fish", "friend", "turtle", "ducks"])
         XCTAssertLessThan(sunny.filter { $0 == "friend" }.count, sunny.filter { $0 == "crab" }.count, "the friend is rarer")
 
         let rainyNight = Visitors.candidates(for: WorldContext(timeOfDay: .night, season: .autumn, weather: .rain))
-        XCTAssertEqual(Set(rainyNight), ["fish", "friend"])
+        XCTAssertEqual(Set(rainyNight), ["fish", "friend", "jelly"])
 
         let storm = Visitors.candidates(for: WorldContext(timeOfDay: .day, season: .summer, weather: .storm))
         XCTAssertTrue(storm.isEmpty, "nobody visits in a storm")
@@ -198,6 +223,21 @@ final class VisitorRulesTests: XCTestCase {
     func testPibboHoldsPawsWithHisFriendAndLooksAtEveryoneElse() {
         XCTAssertEqual(Visitors.reaction(to: "friend"), "friendpaw")
         XCTAssertEqual(Visitors.reaction(to: "crab"), "look")
+        XCTAssertEqual(Visitors.reaction(to: "ducks"), "hello", "he waves to the ducklings")
+    }
+
+    func testNewFolkKeepToTheirHours() {
+        let autumnDay = Visitors.candidates(for: WorldContext(timeOfDay: .day, season: .autumn, weather: .clear))
+        XCTAssertTrue(autumnDay.contains("turtle"))
+        XCTAssertFalse(autumnDay.contains("ducks"), "ducklings only in spring and summer")
+        XCTAssertFalse(autumnDay.contains("jelly"), "the jellyfish only glows at night")
+
+        let springRain = Visitors.candidates(for: WorldContext(timeOfDay: .day, season: .spring, weather: .rain))
+        XCTAssertFalse(springRain.contains("ducks"), "no duck walk in the rain")
+
+        let clearNight = Visitors.candidates(for: WorldContext(timeOfDay: .night, season: .summer, weather: .clear))
+        XCTAssertTrue(clearNight.contains("jelly"))
+        XCTAssertFalse(clearNight.contains("turtle"))
     }
 }
 

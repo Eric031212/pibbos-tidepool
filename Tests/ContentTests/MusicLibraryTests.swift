@@ -63,7 +63,7 @@ final class MusicLibraryTests: XCTestCase {
 
     func testUnplugIsNotARandomAction() throws {
         let pack = try SkinPack.load(from: repo.appendingPathComponent("Assets/Skins/pibbo"))
-        for system in ["unplug", "backfloat", "holdpaw", "look", "ripple"] {
+        for system in ["unplug", "backfloat", "holdpaw", "look", "ripple", "giggle", "purr", "splashback"] {
             XCTAssertFalse(pack.availableActions.contains(system), system)
             XCTAssertNotEqual(pack.resolve(system).name, "chill", "\(system) is in the bundled skin")
         }

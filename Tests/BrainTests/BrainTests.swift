@@ -482,6 +482,42 @@ final class BrainTests: XCTestCase {
         XCTAssertEqual(brain.output.visual, .submerged, "work mode ignores play")
     }
 
+    // MARK: - Lively days (v2.5)
+
+    func testRubsGetDifferentAnswers() {
+        var giggly = makeBrain(random: { $0 == 0...1 ? 0 : ($0.lowerBound + $0.upperBound) / 2 })
+        giggly.handle(.rubbed, at: at(10))
+        XCTAssertEqual(giggly.output.visual, .action("giggle"))
+        var purring = makeBrain(random: { $0 == 0...1 ? 0 : $0.upperBound })
+        purring.handle(.rubbed, at: at(10))
+        XCTAssertEqual(purring.output.visual, .action("purr"))
+        run(&purring, until: at(10 + config.backfloatDuration))
+        XCTAssertEqual(purring.output.visual, .state(.chill))
+    }
+
+    func testASplashSometimesGetsASplashBack() {
+        var brain = makeBrain(random: { $0 == 0...1 ? 0.99 : $0.lowerBound })
+        brain.handle(.splashed, at: at(10))
+        XCTAssertEqual(brain.output.visual, .action("splashback"))
+        run(&brain, until: at(10 + config.splashBackDuration))
+        XCTAssertEqual(brain.output.visual, .state(.chill))
+    }
+
+    func testSometimesHeComesUpWaving() {
+        var brain = makeBrain(random: { $0 == 0...1 ? 0.99 : $0.lowerBound })
+        run(&brain, until: at(200))
+        XCTAssertEqual(brain.output.visual, .state(.hidden))
+        brain.handle(.hoverBegan, at: at(300))
+        XCTAssertEqual(brain.output.visual, .action("hello"))
+        run(&brain, until: at(300 + config.helloDuration))
+        XCTAssertEqual(brain.output.visual, .state(.chill), "then stays out a while")
+
+        var quiet = makeBrain(random: { $0 == 0...1 ? 0.99 : $0.lowerBound })
+        quiet.handle(.workModeEntered, at: at(10))
+        quiet.handle(.hoverBegan, at: at(20))
+        XCTAssertEqual(quiet.output.visual, .submerged, "never in Dive time")
+    }
+
     func testSuspensionClearsReactions() {
         var brain = makeBrain()
         brain.handle(.holdBegan, at: at(10))

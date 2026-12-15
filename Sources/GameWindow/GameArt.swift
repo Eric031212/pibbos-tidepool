@@ -93,7 +93,9 @@ final class GameArt {
         case .escToClose: return Strings.Games.escToClose
         case .newBest: return Strings.Games.newBest
         case .timeUp: return Strings.Games.timeUp
+        case .hopHint: return Strings.Games.hopHint
         case .gardenHint: return Strings.Garden.hint
+        case .ribbit: return Strings.Garden.ribbit
         case .pickSeed: return Strings.Garden.pickSeed
         case .splash: return Strings.Garden.splash
         case .planted: return Strings.Garden.planted

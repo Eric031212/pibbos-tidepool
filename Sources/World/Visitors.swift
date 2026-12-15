@@ -12,13 +12,24 @@ public enum Visitors {
         if !night && !wet { result += ["seagull", "seagull", "seagull"] }                      // no flying in the rain
         if context.weather != .storm && context.weather != .snow { result += ["fish", "fish", "fish"] }
         if context.weather != .storm { result += ["friend"] }                                  // the rarest visit
+        // v2.5: a sea turtle by day, a glowing jellyfish at night, and in spring
+        // and summer a duck with her ducklings.
+        if !night && context.weather != .storm && context.weather != .snow { result += ["turtle", "turtle"] }
+        if night && context.weather != .storm { result += ["jelly", "jelly", "jelly"] }
+        if !night && !wet && context.weather != .snow && (context.season == .spring || context.season == .summer) {
+            result += ["ducks", "ducks"]
+        }
         return result
     }
 
-    /// What Pibbo does while someone visits: he looks at the shore folk, and
-    /// reaches out to hold paws with his friend.
+    /// What Pibbo does while someone visits: he holds paws with his friend,
+    /// waves to the ducklings and looks at everyone else.
     public static func reaction(to visitor: String) -> String {
-        visitor == "friend" ? "friendpaw" : "look"
+        switch visitor {
+        case "friend": return "friendpaw"
+        case "ducks": return "hello"
+        default: return "look"
+        }
     }
 }
 

@@ -1,6 +1,7 @@
-# Runs the core tests (Brain, Content, World, Strings) on every push and pull
-# request. The macOS app itself is built and checked by hand before each release
-# (CLAUDE.md, release checklist).
+# Runs the core tests (Brain, Content, Games, Strings, World) on every push and
+# pull request, and builds the whole macOS app so changes to the platform layer
+# are compiled too. The app is still launched and checked by hand before each
+# release (CLAUDE.md, release checklist).
 name: tests
 
 on:
@@ -17,3 +18,12 @@ jobs:
         run: swift --version
       - name: Core tests
         run: swift test
+
+  app:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: XcodeGen
+        run: brew install xcodegen && xcodegen generate
+      - name: Build the app (Debug, ad-hoc signed)
+        run: xcodebuild -scheme Tidepool -configuration Debug -derivedDataPath build build | tail -40; exit ${PIPESTATUS[0]}
