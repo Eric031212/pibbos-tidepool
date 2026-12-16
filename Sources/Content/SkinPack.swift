@@ -140,6 +140,10 @@ public struct SkinManifest: Codable, Equatable, Sendable {
     /// Optional mood water (v2.4): colours like `water`, by mood name, for
     /// radio themes that name one (theme.json "mood").
     public let moodWater: [String: [String: String]]?
+    /// Optional aurora (v2.6): three one-shot clips played together, over the
+    /// meadow's, the flower's and Pibbo's cells, behind everything (see-through).
+    /// Sometimes plays in place of a shooting star on a clear winter night.
+    public let aurora: [Clip]?
 
     public init(id: String, name: String, author: String, version: String, type: String,
                 frameSize: Int, states: [String: Clip], actions: [String: Clip]?, garden: GardenSpec? = nil,
@@ -151,7 +155,8 @@ public struct SkinManifest: Codable, Equatable, Sendable {
                 visitors: [String: Visit]? = nil, gift: GardenSpec? = nil, rainbow: GardenSpec? = nil,
                 drift: [String: Clip]? = nil, seasonDecor: [String: Clip]? = nil, seasonMeadow: [String: Clip]? = nil,
                 seasonGarden: [String: GardenSpec]? = nil, seasonMeadowStrip: [String: GardenSpec]? = nil,
-                potFlowers: [String: GardenSpec]? = nil, moodWater: [String: [String: String]]? = nil) {
+                potFlowers: [String: GardenSpec]? = nil, moodWater: [String: [String: String]]? = nil,
+                aurora: [Clip]? = nil) {
         self.id = id
         self.name = name
         self.author = author
@@ -184,6 +189,7 @@ public struct SkinManifest: Codable, Equatable, Sendable {
         self.seasonMeadowStrip = seasonMeadowStrip
         self.potFlowers = potFlowers
         self.moodWater = moodWater
+        self.aurora = aurora
     }
 }
 
@@ -280,6 +286,7 @@ public struct SkinPack: Sendable {
         add("visitor ", m.visitors?.mapValues(\.clip))
         if let bottle = m.bottle { clips.append(("bottle", bottle)) }
         if let star = m.shootingStar { clips.append(("shootingStar", star)) }
+        for (k, piece) in (m.aurora ?? []).enumerated() { clips.append(("aurora \(k)", piece)) }
         return clips
     }
 

@@ -55,6 +55,18 @@ public struct GardenGame: Game {
     private let now: () -> Date
     /// "rain" or "snow" falls over the garden when it does outside.
     private let weather: String?
+    /// The time of day outside (v2.6): "dawn", "day", "dusk" or "night".
+    /// The garden takes its light: a pink morning mist, a golden evening,
+    /// a deep blue night with stars, lanterns on the fence and, in summer, fireflies.
+    private let lighting: String?
+    /// The season outside (v2.6): "spring" … "winter". The garden dresses for
+    /// it (blossom, falling leaves, snow and a scarf); the flowers grow the same.
+    private let season: String?
+
+    /// Lanterns on the fence posts, lit at dusk and night (top-left of the glow).
+    static let lanterns: [(x: Int, y: Int)] = [(20, 36), (60, 36), (100, 36)]
+    /// Stars in the night sky (they twinkle in turn).
+    static let stars: [(x: Int, y: Int)] = [(8, 4), (27, 12), (44, 3), (63, 9), (82, 2), (97, 14), (116, 5), (133, 11), (150, 3), (71, 20)]
     public private(set) var state: GardenState
     /// The plot whose seed picker is open.
     public private(set) var picking: Int?
@@ -74,11 +86,14 @@ public struct GardenGame: Game {
     private var frogLandedAt: Double?
     private let random: (ClosedRange<Double>) -> Double
 
-    public init(store: GardenStore, clock: GardenClock = GardenClock(), weather: String? = nil, now: @escaping () -> Date = Date.init,
+    public init(store: GardenStore, clock: GardenClock = GardenClock(), weather: String? = nil,
+                lighting: String? = nil, season: String? = nil, now: @escaping () -> Date = Date.init,
                 random: @escaping (ClosedRange<Double>) -> Double = { Double.random(in: $0) }) {
         self.store = store
         self.clock = clock
         self.weather = weather
+        self.lighting = lighting == "day" ? nil : lighting
+        self.season = season
         self.now = now
         self.random = random
         state = store.load()
@@ -181,6 +196,20 @@ public struct GardenGame: Game {
         }
     }
 
+    /// The garden's background for a season: blossom in spring, leaves
+    /// turning in autumn, snow in winter (summer is the plain one).
+    static func background(season: String?) -> String {
+        switch season {
+        case "spring": return "backgroundSpring"
+        case "autumn": return "backgroundAutumn"
+        case "winter": return "backgroundWinter"
+        default: return "background"
+        }
+    }
+
+    /// Frames of the sheet's "tint": the light of the hour laid over the garden.
+    static let tints: [String: Int] = ["dawn": 0, "dusk": 1, "night": 2]
+
     /// Which plot a tap is on: the soil and the plant above it.
     static func plotIndex(at tap: GamePoint) -> Int? {
         plots.firstIndex { p in
@@ -202,7 +231,7 @@ public struct GardenGame: Game {
     }
 
     public var scene: GameScene {
-        var scene = GameScene(background: "background")
+        var scene = GameScene(background: Self.background(season: season))
         scene.showsBest = false
         let at = now()
         // Life that needs no state: clouds drifting, glints on the sea.
@@ -264,7 +293,39 @@ public struct GardenGame: Game {
         } else {
             frame = Int(time * 2) % 2
         }
-        scene.sprites.append(GameSprite("pibbo", frame: frame, x: Int(pibbo.x.rounded()), y: Int(pibbo.y.rounded())))
+        scene.sprites.append(GameSprite(season == "winter" ? "pibboScarf" : "pibbo", frame: frame,
+                                        x: Int(pibbo.x.rounded()), y: Int(pibbo.y.rounded())))
+        // The light of the hour over everything, then what glows through it (v2.6).
+        if let lighting, let tint = Self.tints[lighting] {
+            scene.sprites.append(GameSprite("tint", frame: tint, x: 0, y: 0))
+        }
+        if lighting == "night" && weather == nil {
+            for (k, star) in Self.stars.enumerated() {
+                let twinkle = Int(time * 1.2 + Double(k) * 0.37) % 4 == 0
+                scene.sprites.append(GameSprite("star", frame: twinkle ? 1 : 0, x: star.x, y: star.y))
+            }
+        }
+        if lighting == "dusk" || lighting == "night" {
+            for (k, lantern) in Self.lanterns.enumerated() {
+                let flicker = Int(time * 3 + Double(k)) % 5 == 0
+                scene.sprites.append(GameSprite("lantern", frame: flicker ? 1 : 0, x: lantern.x, y: lantern.y))
+            }
+        }
+        if lighting == "night" && season == "summer" && weather == nil {
+            for k in 0..<6 {  // fireflies drifting over the beds, blinking
+                let phase = Double(k) * 1.9
+                let x = Int(80 + 64 * sin(time * 0.21 + phase))
+                let y = Int(80 + 22 * sin(time * 0.33 + phase * 1.7))
+                if Int(time * 2 + phase) % 3 != 0 { scene.sprites.append(GameSprite("firefly", x: x, y: y)) }
+            }
+        }
+        if season == "autumn" && weather == nil {
+            for i in 0..<7 {  // leaves drifting down, worked out from the time
+                let x = (i * 41 + Int(sin(time * 0.8 + Double(i)) * 6) + Int(time * 4)) % Playfield.width
+                let y = Int(Double(i * 47) + time * 11) % Playfield.height
+                scene.sprites.append(GameSprite("leaf", frame: (Int(time * 2) + i) % 2, x: (x + Playfield.width) % Playfield.width, y: y))
+            }
+        }
         if let weather, weather == "rain" || weather == "snow" {
             for i in 0..<18 {  // a light fall, worked out from the time: no state to keep
                 let speed = weather == "rain" ? 90.0 : 18.0

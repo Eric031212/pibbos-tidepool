@@ -471,63 +471,111 @@
       "row": 91,
       "frames": 4,
       "fps": 6
+    },
+    "balance": {
+      "row": 92,
+      "frames": 4,
+      "fps": 3
+    },
+    "sneeze": {
+      "row": 93,
+      "frames": 8,
+      "fps": 4
+    },
+    "roll": {
+      "row": 94,
+      "frames": 4,
+      "fps": 4
+    },
+    "pebbles": {
+      "row": 95,
+      "frames": 4,
+      "fps": 2
+    },
+    "urchin": {
+      "row": 96,
+      "frames": 4,
+      "fps": 3
     }
   },
   "garden": {
-    "row": 168,
+    "row": 173,
     "stages": 6
   },
   "meadow": {
-    "row": 855,
+    "row": 880,
     "stages": 7
   },
   "bottle": {
-    "row": 856,
+    "row": 881,
     "frames": 4,
     "fps": 2
   },
   "shootingStar": {
-    "row": 857,
+    "row": 882,
     "frames": 6,
     "fps": 10,
     "loop": false
   },
+  "aurora": [
+    {
+      "row": 954,
+      "frames": 16,
+      "fps": 2,
+      "loop": false,
+      "wrap": 8
+    },
+    {
+      "row": 956,
+      "frames": 16,
+      "fps": 2,
+      "loop": false,
+      "wrap": 8
+    },
+    {
+      "row": 958,
+      "frames": 16,
+      "fps": 2,
+      "loop": false,
+      "wrap": 8
+    }
+  ],
   "moonGlint": {
     "glint": "bfe6f5",
     "water": "6fb7d9"
   },
   "snowCover": {
-    "row": 858,
+    "row": 883,
     "stages": 2
   },
   "gift": {
-    "row": 888,
+    "row": 923,
     "stages": 1
   },
   "rainbow": {
-    "row": 889,
+    "row": 924,
     "stages": 3
   },
   "drift": {
     "spring": {
-      "row": 890,
+      "row": 925,
       "frames": 2,
       "fps": 2
     },
     "summer": {
-      "row": 891,
+      "row": 926,
       "frames": 2,
       "fps": 2
     },
     "autumn": {
-      "row": 892,
+      "row": 927,
       "frames": 2,
       "fps": 2
     }
   },
   "visitors": {
     "crab": {
-      "row": 861,
+      "row": 886,
       "frames": 22,
       "fps": 4,
       "wrap": 8,
@@ -557,7 +605,7 @@
       ]
     },
     "seagull": {
-      "row": 864,
+      "row": 889,
       "frames": 16,
       "fps": 3,
       "wrap": 8,
@@ -581,7 +629,7 @@
       ]
     },
     "seagullGift": {
-      "row": 866,
+      "row": 891,
       "frames": 15,
       "fps": 3,
       "wrap": 8,
@@ -604,7 +652,7 @@
       ]
     },
     "fish": {
-      "row": 868,
+      "row": 893,
       "frames": 7,
       "fps": 6,
       "wrap": 8,
@@ -619,7 +667,7 @@
       ]
     },
     "friend": {
-      "row": 869,
+      "row": 894,
       "frames": 42,
       "fps": 3,
       "wrap": 8,
@@ -669,7 +717,7 @@
       ]
     },
     "turtle": {
-      "row": 875,
+      "row": 900,
       "frames": 27,
       "fps": 4,
       "wrap": 8,
@@ -704,7 +752,7 @@
       ]
     },
     "jelly": {
-      "row": 879,
+      "row": 904,
       "frames": 23,
       "fps": 3,
       "wrap": 8,
@@ -735,7 +783,7 @@
       ]
     },
     "ducks": {
-      "row": 882,
+      "row": 907,
       "frames": 42,
       "fps": 4,
       "wrap": 8,
@@ -783,32 +831,127 @@
         -14,
         -16
       ]
+    },
+    "penguin": {
+      "row": 913,
+      "frames": 26,
+      "fps": 4,
+      "wrap": 8,
+      "path": [
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        -3,
+        -6,
+        -10,
+        -14
+      ]
+    },
+    "puffin": {
+      "row": 917,
+      "frames": 13,
+      "fps": 3,
+      "wrap": 8,
+      "path": [
+        -6,
+        -2,
+        2,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        8,
+        14
+      ]
+    },
+    "octopus": {
+      "row": 919,
+      "frames": 15,
+      "fps": 3,
+      "wrap": 8,
+      "path": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ]
+    },
+    "whale": {
+      "row": 921,
+      "frames": 9,
+      "fps": 3,
+      "wrap": 8,
+      "path": [
+        8,
+        8,
+        9,
+        9,
+        10,
+        10,
+        11,
+        11,
+        12
+      ]
     }
   },
   "weatherEffects": {
     "rain": {
-      "row": 859,
+      "row": 884,
       "frames": 4,
       "fps": 6
     },
     "snow": {
-      "row": 860,
+      "row": 885,
       "frames": 4,
       "fps": 2
     }
   },
   "outfits": {
     "halloween": {
-      "offset": 169
+      "offset": 174
     },
     "christmas": {
-      "offset": 337
+      "offset": 347
     },
     "newYear": {
-      "offset": 505
+      "offset": 520
     },
     "lunarNewYear": {
-      "offset": 673
+      "offset": 693
     }
   },
   "poses": {
@@ -902,743 +1045,748 @@
     "cloudwatch": "up",
     "giggle": "up",
     "purr": "up",
-    "splashback": "up"
+    "splashback": "up",
+    "balance": "up",
+    "sneeze": "up",
+    "roll": "up",
+    "pebbles": "up",
+    "urchin": "up"
   },
   "transitions": {
     "@under>@low": {
-      "row": 92,
+      "row": 97,
       "frames": 2,
       "fps": 10,
       "loop": false
     },
     "@under>@peek": {
-      "row": 93,
+      "row": 98,
       "frames": 3,
       "fps": 10,
       "loop": false
     },
     "@under>@up": {
-      "row": 94,
+      "row": 99,
       "frames": 5,
       "fps": 10,
       "loop": false
     },
     "@low>@under": {
-      "row": 95,
-      "frames": 2,
-      "fps": 10,
-      "loop": false
-    },
-    "@peek>@under": {
-      "row": 96,
-      "frames": 3,
-      "fps": 10,
-      "loop": false
-    },
-    "@up>@under": {
-      "row": 97,
-      "frames": 5,
-      "fps": 10,
-      "loop": false
-    },
-    "@low>@peek": {
-      "row": 98,
-      "frames": 2,
-      "fps": 10,
-      "loop": false
-    },
-    "@low>@up": {
-      "row": 99,
-      "frames": 3,
-      "fps": 10,
-      "loop": false
-    },
-    "@peek>@low": {
       "row": 100,
       "frames": 2,
       "fps": 10,
       "loop": false
     },
-    "@peek>@up": {
+    "@peek>@under": {
       "row": 101,
-      "frames": 2,
-      "fps": 10,
-      "loop": false
-    },
-    "@up>@low": {
-      "row": 102,
       "frames": 3,
       "fps": 10,
       "loop": false
     },
-    "@up>@peek": {
+    "@up>@under": {
+      "row": 102,
+      "frames": 5,
+      "fps": 10,
+      "loop": false
+    },
+    "@low>@peek": {
       "row": 103,
       "frames": 2,
       "fps": 10,
       "loop": false
     },
-    "@up>@back": {
+    "@low>@up": {
       "row": 104,
+      "frames": 3,
+      "fps": 10,
+      "loop": false
+    },
+    "@peek>@low": {
+      "row": 105,
+      "frames": 2,
+      "fps": 10,
+      "loop": false
+    },
+    "@peek>@up": {
+      "row": 106,
+      "frames": 2,
+      "fps": 10,
+      "loop": false
+    },
+    "@up>@low": {
+      "row": 107,
+      "frames": 3,
+      "fps": 10,
+      "loop": false
+    },
+    "@up>@peek": {
+      "row": 108,
+      "frames": 2,
+      "fps": 10,
+      "loop": false
+    },
+    "@up>@back": {
+      "row": 109,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
     "@back>@up": {
-      "row": 105,
+      "row": 110,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
     "@up>music": {
-      "row": 106,
+      "row": 111,
       "frames": 2,
       "fps": 6,
       "loop": false
     },
     "@up>sleep": {
-      "row": 107,
+      "row": 112,
       "frames": 2,
       "fps": 4,
       "loop": false
     },
     "sleep>@up": {
-      "row": 108,
+      "row": 113,
       "frames": 2,
       "fps": 5,
       "loop": false
     },
     "@up>sunbathe": {
-      "row": 109,
+      "row": 114,
       "frames": 2,
       "fps": 6,
       "loop": false
     },
     "sunbathe>@up": {
-      "row": 110,
+      "row": 115,
       "frames": 2,
       "fps": 6,
       "loop": false
     },
     "@up>cocoa": {
-      "row": 111,
-      "frames": 2,
-      "fps": 8,
-      "loop": false
-    },
-    "cocoa>@up": {
-      "row": 112,
-      "frames": 2,
-      "fps": 8,
-      "loop": false
-    },
-    "@up>holdpaw": {
-      "row": 113,
-      "frames": 1,
-      "fps": 8,
-      "loop": false
-    },
-    "holdpaw>@up": {
-      "row": 114,
-      "frames": 1,
-      "fps": 8,
-      "loop": false
-    },
-    "@up>water": {
-      "row": 115,
-      "frames": 2,
-      "fps": 8,
-      "loop": false
-    },
-    "water>@up": {
       "row": 116,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>piano": {
+    "cocoa>@up": {
       "row": 117,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "piano>@up": {
+    "@up>holdpaw": {
       "row": 118,
-      "frames": 2,
+      "frames": 1,
       "fps": 8,
       "loop": false
     },
-    "@up>game": {
+    "holdpaw>@up": {
       "row": 119,
-      "frames": 2,
+      "frames": 1,
       "fps": 8,
       "loop": false
     },
-    "game>@up": {
+    "@up>water": {
       "row": 120,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>note": {
+    "water>@up": {
       "row": 121,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>paddle": {
+    "@up>piano": {
       "row": 122,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "paddle>@up": {
+    "piano>@up": {
       "row": 123,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>fishing": {
+    "@up>game": {
       "row": 124,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "fishing>@up": {
+    "game>@up": {
       "row": 125,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>tea": {
+    "@up>note": {
       "row": 126,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "tea>@up": {
+    "@up>paddle": {
       "row": 127,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>read": {
+    "paddle>@up": {
       "row": 128,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "read>@up": {
+    "@up>fishing": {
       "row": 129,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>strum": {
+    "fishing>@up": {
       "row": 130,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "strum>@up": {
+    "@up>tea": {
       "row": 131,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "sway>music": {
+    "tea>@up": {
       "row": 132,
-      "frames": 1,
-      "fps": 10,
+      "frames": 2,
+      "fps": 8,
       "loop": false
     },
-    "@up>map": {
+    "@up>read": {
       "row": 133,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>knit": {
+    "read>@up": {
       "row": 134,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>write": {
+    "@up>strum": {
       "row": 135,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>cookie": {
+    "strum>@up": {
       "row": 136,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>joystick": {
+    "sway>music": {
       "row": 137,
-      "frames": 2,
-      "fps": 8,
+      "frames": 1,
+      "fps": 10,
       "loop": false
     },
-    "@up>xylophone": {
+    "@up>map": {
       "row": 138,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>metronome": {
+    "@up>knit": {
       "row": 139,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>sheet": {
+    "@up>write": {
       "row": 140,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>marshmallow": {
+    "@up>cookie": {
       "row": 141,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>harmonica": {
+    "@up>joystick": {
       "row": 142,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>maracas": {
+    "@up>xylophone": {
       "row": 143,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>sax": {
+    "@up>metronome": {
       "row": 144,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>fizz": {
+    "@up>sheet": {
       "row": 145,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>bass": {
+    "@up>marshmallow": {
       "row": 146,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>cruise": {
+    "@up>harmonica": {
       "row": 147,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>cassette": {
+    "@up>maracas": {
       "row": 148,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "@up>soda": {
+    "@up>sax": {
       "row": 149,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "map>@up": {
+    "@up>fizz": {
       "row": 150,
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
+    "@up>bass": {
+      "row": 151,
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
+    "@up>cruise": {
+      "row": 152,
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
+    "@up>cassette": {
+      "row": 153,
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
+    "@up>soda": {
+      "row": 154,
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
+    "map>@up": {
+      "row": 155,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
     "knit>@up": {
-      "row": 151,
+      "row": 156,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
     "write>@up": {
-      "row": 152,
+      "row": 157,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
     "cookie>@up": {
-      "row": 153,
+      "row": 158,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
     "joystick>@up": {
-      "row": 154,
+      "row": 159,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
     "xylophone>@up": {
-      "row": 155,
+      "row": 160,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
     "metronome>@up": {
-      "row": 156,
+      "row": 161,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
     "sheet>@up": {
-      "row": 157,
+      "row": 162,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
     "marshmallow>@up": {
-      "row": 158,
+      "row": 163,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
     "harmonica>@up": {
-      "row": 159,
+      "row": 164,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
     "maracas>@up": {
-      "row": 160,
+      "row": 165,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
     "sax>@up": {
-      "row": 161,
+      "row": 166,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
     "fizz>@up": {
-      "row": 162,
-      "frames": 2,
-      "fps": 8,
-      "loop": false
-    },
-    "bass>@up": {
-      "row": 163,
-      "frames": 2,
-      "fps": 8,
-      "loop": false
-    },
-    "cruise>@up": {
-      "row": 164,
-      "frames": 2,
-      "fps": 8,
-      "loop": false
-    },
-    "cassette>@up": {
-      "row": 165,
-      "frames": 2,
-      "fps": 8,
-      "loop": false
-    },
-    "soda>@up": {
-      "row": 166,
-      "frames": 2,
-      "fps": 8,
-      "loop": false
-    },
-    "note>@up": {
       "row": 167,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
+    "bass>@up": {
+      "row": 168,
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
+    "cruise>@up": {
+      "row": 169,
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
+    "cassette>@up": {
+      "row": 170,
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
+    "soda>@up": {
+      "row": 171,
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
+    "note>@up": {
+      "row": 172,
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
     "sing>music": {
-      "row": 132,
+      "row": 137,
       "frames": 1,
       "fps": 10,
       "loop": false
     },
     "drum>music": {
-      "row": 132,
+      "row": 137,
       "frames": 1,
       "fps": 10,
       "loop": false
     },
     "paddle>music": {
-      "row": 123,
+      "row": 128,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
     "fishing>music": {
-      "row": 125,
+      "row": 130,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
     "tea>music": {
-      "row": 127,
+      "row": 132,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
     "read>music": {
-      "row": 129,
+      "row": 134,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
     "game>music": {
-      "row": 120,
+      "row": 125,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
     "levelup>music": {
-      "row": 132,
+      "row": 137,
       "frames": 1,
       "fps": 10,
       "loop": false
     },
     "conduct>music": {
-      "row": 132,
+      "row": 137,
       "frames": 1,
       "fps": 10,
       "loop": false
     },
     "strum>music": {
-      "row": 131,
+      "row": 136,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
     "whistle>music": {
-      "row": 132,
+      "row": 137,
       "frames": 1,
       "fps": 10,
       "loop": false
     },
     "sax>music": {
-      "row": 161,
-      "frames": 2,
-      "fps": 8,
-      "loop": false
-    },
-    "wink>music": {
-      "row": 132,
-      "frames": 1,
-      "fps": 10,
-      "loop": false
-    },
-    "rose>music": {
-      "row": 132,
-      "frames": 1,
-      "fps": 10,
-      "loop": false
-    },
-    "fedora>music": {
-      "row": 132,
-      "frames": 1,
-      "fps": 10,
-      "loop": false
-    },
-    "fizz>music": {
-      "row": 162,
-      "frames": 2,
-      "fps": 8,
-      "loop": false
-    },
-    "smolder>music": {
-      "row": 132,
-      "frames": 1,
-      "fps": 10,
-      "loop": false
-    },
-    "bass>music": {
-      "row": 163,
-      "frames": 2,
-      "fps": 8,
-      "loop": false
-    },
-    "cruise>music": {
-      "row": 164,
-      "frames": 2,
-      "fps": 8,
-      "loop": false
-    },
-    "neonshades>music": {
-      "row": 132,
-      "frames": 1,
-      "fps": 10,
-      "loop": false
-    },
-    "cassette>music": {
-      "row": 165,
-      "frames": 2,
-      "fps": 8,
-      "loop": false
-    },
-    "soda>music": {
       "row": 166,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
+    "wink>music": {
+      "row": 137,
+      "frames": 1,
+      "fps": 10,
+      "loop": false
+    },
+    "rose>music": {
+      "row": 137,
+      "frames": 1,
+      "fps": 10,
+      "loop": false
+    },
+    "fedora>music": {
+      "row": 137,
+      "frames": 1,
+      "fps": 10,
+      "loop": false
+    },
+    "fizz>music": {
+      "row": 167,
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
+    "smolder>music": {
+      "row": 137,
+      "frames": 1,
+      "fps": 10,
+      "loop": false
+    },
+    "bass>music": {
+      "row": 168,
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
+    "cruise>music": {
+      "row": 169,
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
+    "neonshades>music": {
+      "row": 137,
+      "frames": 1,
+      "fps": 10,
+      "loop": false
+    },
+    "cassette>music": {
+      "row": 170,
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
+    "soda>music": {
+      "row": 171,
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
     "snap>music": {
-      "row": 132,
+      "row": 137,
       "frames": 1,
       "fps": 10,
       "loop": false
     },
     "clap>music": {
-      "row": 132,
+      "row": 137,
       "frames": 1,
       "fps": 10,
       "loop": false
     },
     "shimmy>music": {
-      "row": 132,
+      "row": 137,
       "frames": 1,
       "fps": 10,
       "loop": false
     },
     "hum>music": {
-      "row": 132,
+      "row": 137,
       "frames": 1,
       "fps": 10,
       "loop": false
     },
     "bubbles>music": {
-      "row": 132,
+      "row": 137,
       "frames": 1,
       "fps": 10,
       "loop": false
     },
     "spyglass>music": {
-      "row": 132,
+      "row": 137,
       "frames": 1,
       "fps": 10,
       "loop": false
     },
     "map>music": {
-      "row": 150,
-      "frames": 2,
-      "fps": 8,
-      "loop": false
-    },
-    "wave>music": {
-      "row": 132,
-      "frames": 1,
-      "fps": 10,
-      "loop": false
-    },
-    "kite>music": {
-      "row": 132,
-      "frames": 1,
-      "fps": 10,
-      "loop": false
-    },
-    "knit>music": {
-      "row": 151,
-      "frames": 2,
-      "fps": 8,
-      "loop": false
-    },
-    "write>music": {
-      "row": 152,
-      "frames": 2,
-      "fps": 8,
-      "loop": false
-    },
-    "doze>music": {
-      "row": 132,
-      "frames": 1,
-      "fps": 10,
-      "loop": false
-    },
-    "cookie>music": {
-      "row": 153,
-      "frames": 2,
-      "fps": 8,
-      "loop": false
-    },
-    "joystick>music": {
-      "row": 154,
-      "frames": 2,
-      "fps": 8,
-      "loop": false
-    },
-    "coin>music": {
-      "row": 132,
-      "frames": 1,
-      "fps": 10,
-      "loop": false
-    },
-    "pixelheart>music": {
-      "row": 132,
-      "frames": 1,
-      "fps": 10,
-      "loop": false
-    },
-    "robot>music": {
-      "row": 132,
-      "frames": 1,
-      "fps": 10,
-      "loop": false
-    },
-    "xylophone>music": {
       "row": 155,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "metronome>music": {
+    "wave>music": {
+      "row": 137,
+      "frames": 1,
+      "fps": 10,
+      "loop": false
+    },
+    "kite>music": {
+      "row": 137,
+      "frames": 1,
+      "fps": 10,
+      "loop": false
+    },
+    "knit>music": {
       "row": 156,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "sheet>music": {
+    "write>music": {
       "row": 157,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "bow>music": {
-      "row": 132,
+    "doze>music": {
+      "row": 137,
       "frames": 1,
       "fps": 10,
       "loop": false
     },
-    "marshmallow>music": {
+    "cookie>music": {
       "row": 158,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "harmonica>music": {
+    "joystick>music": {
       "row": 159,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
-    "maracas>music": {
+    "coin>music": {
+      "row": 137,
+      "frames": 1,
+      "fps": 10,
+      "loop": false
+    },
+    "pixelheart>music": {
+      "row": 137,
+      "frames": 1,
+      "fps": 10,
+      "loop": false
+    },
+    "robot>music": {
+      "row": 137,
+      "frames": 1,
+      "fps": 10,
+      "loop": false
+    },
+    "xylophone>music": {
       "row": 160,
       "frames": 2,
       "fps": 8,
       "loop": false
     },
+    "metronome>music": {
+      "row": 161,
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
+    "sheet>music": {
+      "row": 162,
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
+    "bow>music": {
+      "row": 137,
+      "frames": 1,
+      "fps": 10,
+      "loop": false
+    },
+    "marshmallow>music": {
+      "row": 163,
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
+    "harmonica>music": {
+      "row": 164,
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
+    "maracas>music": {
+      "row": 165,
+      "frames": 2,
+      "fps": 8,
+      "loop": false
+    },
     "tailtap>music": {
-      "row": 132,
+      "row": 137,
       "frames": 1,
       "fps": 10,
       "loop": false
@@ -1675,177 +1823,201 @@
   },
   "props": {
     "piano": {
-      "row": 848,
+      "row": 873,
       "frames": 2,
       "fps": 2
     },
     "ukulele": {
-      "row": 849,
+      "row": 874,
       "frames": 2,
       "fps": 2
     },
     "sax": {
-      "row": 850,
+      "row": 875,
       "frames": 2,
       "fps": 2
     },
     "neonpalm": {
-      "row": 851,
+      "row": 876,
       "frames": 2,
       "fps": 2
     },
     "teacup": {
-      "row": 852,
+      "row": 877,
       "frames": 2,
       "fps": 2
     },
     "paperboat": {
-      "row": 853,
+      "row": 878,
       "frames": 4,
       "fps": 2
     },
     "handheld": {
-      "row": 854,
+      "row": 879,
       "frames": 4,
       "fps": 3
     }
   },
   "decor": {
     "halloween": {
-      "row": 841,
+      "row": 866,
       "frames": 4,
       "fps": 3
     },
     "christmas": {
-      "row": 842,
+      "row": 867,
       "frames": 4,
       "fps": 2
     },
     "newYear@night": {
-      "row": 843,
+      "row": 868,
       "frames": 8,
       "fps": 4
     }
   },
   "meadowDecor": {
     "christmas": {
-      "row": 844,
+      "row": 869,
       "frames": 2,
       "fps": 2
     },
     "newYear": {
-      "row": 845,
+      "row": 870,
       "frames": 2,
       "fps": 2
     },
     "newYear@night": {
-      "row": 846,
+      "row": 871,
       "frames": 2,
       "fps": 2
     },
     "lunarNewYear": {
-      "row": 847,
+      "row": 872,
       "frames": 2,
       "fps": 2
     }
   },
   "seasonDecor": {
     "spring": {
-      "row": 903,
+      "row": 944,
       "frames": 1,
       "fps": 1
     },
     "summer": {
-      "row": 904,
+      "row": 945,
       "frames": 1,
       "fps": 1
     },
     "summer@night": {
-      "row": 905,
+      "row": 946,
       "frames": 4,
       "fps": 2
     },
     "autumn": {
-      "row": 906,
+      "row": 947,
       "frames": 1,
       "fps": 1
     },
     "winter": {
-      "row": 907,
+      "row": 948,
       "frames": 1,
       "fps": 1
     }
   },
   "seasonMeadow": {
     "spring": {
-      "row": 908,
+      "row": 949,
       "frames": 1,
       "fps": 1
     },
     "summer": {
-      "row": 909,
+      "row": 950,
       "frames": 1,
       "fps": 1
     },
     "summer@night": {
-      "row": 910,
+      "row": 951,
       "frames": 4,
       "fps": 2
     },
     "autumn": {
-      "row": 911,
+      "row": 952,
       "frames": 1,
       "fps": 1
     },
     "winter": {
-      "row": 912,
+      "row": 953,
       "frames": 1,
       "fps": 1
     }
   },
   "seasonGarden": {
     "autumn": {
-      "row": 893,
+      "row": 928,
       "stages": 6
     },
     "winter": {
-      "row": 895,
+      "row": 930,
       "stages": 6
     }
   },
   "potFlowers": {
     "tulip": {
-      "row": 897,
+      "row": 932,
       "stages": 3
     },
     "daisy": {
-      "row": 898,
+      "row": 933,
       "stages": 3
     },
     "sunflower": {
-      "row": 899,
+      "row": 934,
       "stages": 3
     },
     "lavender": {
-      "row": 900,
+      "row": 935,
       "stages": 3
     },
     "poppy": {
-      "row": 901,
+      "row": 936,
       "stages": 3
     },
     "bluebell": {
-      "row": 902,
+      "row": 937,
+      "stages": 3
+    },
+    "rose": {
+      "row": 938,
+      "stages": 3
+    },
+    "daffodil": {
+      "row": 939,
+      "stages": 3
+    },
+    "snowdrop": {
+      "row": 940,
+      "stages": 3
+    },
+    "cosmos": {
+      "row": 941,
+      "stages": 3
+    },
+    "marigold": {
+      "row": 942,
+      "stages": 3
+    },
+    "forgetmenot": {
+      "row": 943,
       "stages": 3
     }
   },
   "seasonMeadowStrip": {
     "autumn": {
-      "row": 894,
+      "row": 929,
       "stages": 7
     },
     "winter": {
-      "row": 896,
+      "row": 931,
       "stages": 7
     }
   }

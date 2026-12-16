@@ -42,12 +42,17 @@ final class SpriteRenderer {
     let visitorLayer = CALayer()
     /// A shooting star streaking over the pool (plays once, on top of everything).
     let starLayer = CALayer()
+    /// The aurora (v2.6): ribbons of light over the whole pool, behind
+    /// everything; three pieces, over the meadow's, the flower's and Pibbo's cells.
+    let auroraLayer = CALayer()
+    private let auroraPieces = [CALayer(), CALayer(), CALayer()]
     /// Splash effect drawn over the water where the user clicked.
     let rippleLayer = CALayer()
     let pointSize: CGFloat
     private lazy var ripple = OneShot(rippleLayer)
     private lazy var walkOn = OneShot(visitorLayer)
     private lazy var star = OneShot(starLayer)
+    private lazy var aurora = OneShot(auroraLayer)
     var hasGarden: Bool { pack.manifest.garden != nil }
     var hasMeadow: Bool { pack.hasMeadow }
 
@@ -196,6 +201,15 @@ final class SpriteRenderer {
         }
         meadowLayer.frame.origin.x = -pointSize
         rainbowLayers[2].frame.origin.x = pointSize  // over Pibbo's cell (he is drawn on top)
+        auroraLayer.isHidden = true
+        auroraLayer.actions = noFades
+        auroraLayer.frame = CGRect(x: 0, y: 0, width: pointSize * 3, height: pointSize)
+        for (k, piece) in auroraPieces.enumerated() {
+            piece.frame = CGRect(x: pointSize * CGFloat(k), y: 0, width: pointSize, height: pointSize)
+            piece.magnificationFilter = .nearest
+            piece.actions = noFades
+            auroraLayer.addSublayer(piece)
+        }
     }
 
     private var gardenStage: Int?
@@ -542,10 +556,27 @@ final class SpriteRenderer {
         ripple.stop()
         walkOn.stop()
         star.stop()
+        aurora.stop()
     }
 
-    /// Plays the skin's shooting star once (no-op for skins without one).
+    /// The pieces of the aurora that have a cell to sit over: without a
+    /// meadow the window starts at the flower, so the first piece is dropped.
+    private var auroraClips: [Clip] {
+        let pieces = pack.manifest.aurora ?? []
+        guard pieces.count == 3 else { return [] }
+        return hasMeadow ? pieces : (hasGarden ? Array(pieces.dropFirst()) : [])
+    }
+
+    /// On a clear winter night (v2.6) a shooting star is sometimes an aurora instead.
+    static let auroraChance = 0.35
+
+    /// Plays the skin's shooting star once (no-op for skins without one);
+    /// in winter, now and then, the aurora instead.
     func playShootingStar() {
+        if season == "winter", !auroraClips.isEmpty, Double.random(in: 0..<1) < Self.auroraChance || Self.forcedAurora {
+            playAurora()
+            return
+        }
         guard let clip = pack.manifest.shootingStar else { return }
         let frames = self.frames(for: "shootingStar", clip: clip)
         guard !frames.isEmpty else { return }
@@ -554,6 +585,28 @@ final class SpriteRenderer {
         let animation = keyframes(frames, fps: clip.fps)
         starLayer.add(animation, forKey: "star")
         star.end(after: animation.duration, play: play)
+    }
+
+    /// `--aurora`: every shooting star in winter is an aurora (for trying it out).
+    static let forcedAurora = CommandLine.arguments.contains("--aurora")
+
+    /// Plays the aurora once over the whole pool, behind everything.
+    func playAurora() {
+        let clips = auroraClips
+        guard !clips.isEmpty else { return }
+        let play = aurora.begin()
+        var longest = 0.0
+        for (k, piece) in auroraPieces.enumerated() {
+            piece.removeAllAnimations()
+            piece.contents = nil
+            guard k < clips.count else { continue }
+            let frames = self.frames(for: "aurora#\(k)#\(hasMeadow)", clip: clips[k])
+            guard !frames.isEmpty else { continue }
+            let animation = keyframes(frames, fps: clips[k].fps)
+            piece.add(animation, forKey: "aurora")
+            longest = max(longest, animation.duration)
+        }
+        aurora.end(after: longest, play: play)
     }
 
     func pause() {

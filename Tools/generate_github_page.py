@@ -245,6 +245,32 @@ def autumn():
     return img
 
 
+def aurora_night(frame=6):
+    """A clear winter night with the aurora behind everything (v2.6)."""
+    img = Image.new("RGBA", (FS * 3, FS), NIGHT_SKY + (255,))
+    for k, piece in enumerate(M["aurora"]):
+        img.alpha_composite(cell(piece["row"] + frame // 8, frame % 8), (FS * k, 0))
+    img.alpha_composite(scene(pet("stargaze", 0)), (0, 0))
+    return art.light_water(img, "night")
+
+
+def pebble_stack():
+    """A corner of Pebble Stack: a little stack on its rock, one pebble on its way."""
+    left, top, w, h = 40, 58, 80, 52
+    bg = GAMES["items"]["pebbleStack.background"]
+    img = GAME_SHEET.crop((bg["x"] + left, bg["y"] + top, bg["x"] + left + w, bg["y"] + top + h))
+
+    def item(name, frame=0):
+        it = GAMES["items"][f"pebbleStack.{name}"]
+        x = it["x"] + frame * it["w"]
+        return GAME_SHEET.crop((x, it["y"], x + it["w"], it["y"] + it["h"]))
+    img.alpha_composite(item("base"), (52 - left, 100 - top))
+    for k, (x, wd) in enumerate([(60, 40), (62, 38), (66, 32), (66, 32)]):
+        img.alpha_composite(item(f"pebble{wd}", k % 3), (x - left, 94 - k * 6 - top))
+    img.alpha_composite(item("pebble32", 1), (82 - left, 2))
+    return img
+
+
 def hints():
     """(emoji, hint, picture, speech bubble, short note): a few words each."""
     rainbow = [(cell(M["rainbow"]["row"], k), FS * k) for k in range(3)]
@@ -259,6 +285,7 @@ def hints():
         ("👆", "Click him.", big(solo(pet("chill"))), ["Music Time? 🎧", "Game time 🎮", "Dive time 🫧", "Swim away 👋"], None),
         ("🌊", "Ask for the tide.", big(scene(pet("chill"))), ["Tide sounds 🌊"], "the sound of his pool, right now"),
         ("🐚", "Up for a little game?", big(shell_catch()), None, "catch shells, pop bubbles, hop the kelp"),
+        ("🪨", "Can you stack them higher?", big(pebble_stack()), None, "otters love a good pebble"),
         ("💦", "Splash, splash, splash.", big(row([solo(pet("flip", k)) for k in (1, 2, 3)], gap=1)), None, "a little secret"),
         ("🎮", "Put on some music. Wait for the retro one.", big(solo(pet("game", 0))), ["GG! ✨"], None),
         ("🎹", "Or the one with the piano.", big(solo(pet("piano", 1))), ["Ta-da! ♪"], None),
@@ -267,11 +294,13 @@ def hints():
         ("🌧️", "Wait for the rain to stop.", big(scene(pet("admire", 2), extras=rainbow)), None, None),
         ("😴", "Step away for a while.", big(solo(pet("sleep"))), ["💭 🦀"], None),
         ("🌠", "Look up on a clear night.", big(scene(pet("wish", 0), sky=NIGHT_SKY, light="night")), ["Made a wish ✨"], None),
+        ("🌌", "And on a clear winter night...", big(aurora_night()), None, "not every night"),
         ("🍾", "Come back in a few days.", big(solo(pet("note", 0))), ["The sea says hi 🌊"], None),
         ("🌱", "Come back in a few months.",
          big(scene(pet("look"), extras=[(promo.visit_frame("crab", 9), 4)])), None, "things grow. neighbours visit."),
-        ("🌷", "Visit his garden.", big(garden_corner()), None, "plant, water, pick one for the pool. say hi to the frog"),
+        ("🌷", "Visit his garden.", big(garden_corner()), None, "plant, water, pick one for the pool. visit at night too"),
         ("🍂", "Watch the seasons turn.", big(autumn()), None, None),
+        ("🐧", "Who comes by in winter?", big(scene(pet("hello", 1), extras=[(promo.visit_frame("penguin", 14), 0)])), None, "bring a scarf"),
         ("🎄", "Come back in December.", big(holiday("christmas")), None, None),
     ]
 

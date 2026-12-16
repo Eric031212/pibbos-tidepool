@@ -42,56 +42,68 @@ Some things are nicer to find yourself. Peek below if you can't wait 👇</p>
 <br><img src="Marketing/github/page/reveal-07.png" width="447" alt="catch shells, pop bubbles, hop the kelp">
 </details>
 
+<details><summary>🪨 Can you stack them higher?</summary>
+<br><img src="Marketing/github/page/reveal-08.png" width="516" alt="otters love a good pebble">
+</details>
+
 <details><summary>💦 Splash, splash, splash.</summary>
-<br><img src="Marketing/github/page/reveal-08.png" width="336" alt="a little secret">
+<br><img src="Marketing/github/page/reveal-09.png" width="336" alt="a little secret">
 </details>
 
 <details><summary>🎮 Put on some music. Wait for the retro one.</summary>
-<br><img src="Marketing/github/page/reveal-09.png" width="174" alt="GG! ✨">
+<br><img src="Marketing/github/page/reveal-10.png" width="174" alt="GG! ✨">
 </details>
 
 <details><summary>🎹 Or the one with the piano.</summary>
-<br><img src="Marketing/github/page/reveal-10.png" width="201" alt="Ta-da! ♪">
+<br><img src="Marketing/github/page/reveal-11.png" width="201" alt="Ta-da! ♪">
 </details>
 
 <details><summary>🎷 Catch him in a mood.</summary>
-<br><img src="Marketing/github/page/reveal-11.png" width="324" alt="Ooh la la 🌹 the water gets into it too">
+<br><img src="Marketing/github/page/reveal-12.png" width="324" alt="Ooh la la 🌹 the water gets into it too">
 </details>
 
 <details><summary>🎶 Keep listening.</summary>
-<br><img src="Marketing/github/page/reveal-12.png" width="372" alt="every album has its own moves">
+<br><img src="Marketing/github/page/reveal-13.png" width="372" alt="every album has its own moves">
 </details>
 
 <details><summary>🌧️ Wait for the rain to stop.</summary>
-<br><img src="Marketing/github/page/reveal-13.png" width="324" alt="">
+<br><img src="Marketing/github/page/reveal-14.png" width="324" alt="">
 </details>
 
 <details><summary>😴 Step away for a while.</summary>
-<br><img src="Marketing/github/page/reveal-14.png" width="174" alt="💭 🦀">
+<br><img src="Marketing/github/page/reveal-15.png" width="174" alt="💭 🦀">
 </details>
 
 <details><summary>🌠 Look up on a clear night.</summary>
-<br><img src="Marketing/github/page/reveal-15.png" width="372" alt="Made a wish ✨">
+<br><img src="Marketing/github/page/reveal-16.png" width="372" alt="Made a wish ✨">
+</details>
+
+<details><summary>🌌 And on a clear winter night...</summary>
+<br><img src="Marketing/github/page/reveal-17.png" width="324" alt="not every night">
 </details>
 
 <details><summary>🍾 Come back in a few days.</summary>
-<br><img src="Marketing/github/page/reveal-16.png" width="309" alt="The sea says hi 🌊">
+<br><img src="Marketing/github/page/reveal-18.png" width="309" alt="The sea says hi 🌊">
 </details>
 
 <details><summary>🌱 Come back in a few months.</summary>
-<br><img src="Marketing/github/page/reveal-17.png" width="354" alt="things grow. neighbours visit.">
+<br><img src="Marketing/github/page/reveal-19.png" width="354" alt="things grow. neighbours visit.">
 </details>
 
 <details><summary>🌷 Visit his garden.</summary>
-<br><img src="Marketing/github/page/reveal-18.png" width="624" alt="plant, water, pick one for the pool. say hi to the frog">
+<br><img src="Marketing/github/page/reveal-20.png" width="615" alt="plant, water, pick one for the pool. visit at night too">
 </details>
 
 <details><summary>🍂 Watch the seasons turn.</summary>
-<br><img src="Marketing/github/page/reveal-19.png" width="324" alt="">
+<br><img src="Marketing/github/page/reveal-21.png" width="324" alt="">
+</details>
+
+<details><summary>🐧 Who comes by in winter?</summary>
+<br><img src="Marketing/github/page/reveal-22.png" width="324" alt="bring a scarf">
 </details>
 
 <details><summary>🎄 Come back in December.</summary>
-<br><img src="Marketing/github/page/reveal-20.png" width="324" alt="">
+<br><img src="Marketing/github/page/reveal-23.png" width="324" alt="">
 </details>
 
 <p><img src="Marketing/github/page/sign-get.png" width="186" alt="get pibbo"></p>

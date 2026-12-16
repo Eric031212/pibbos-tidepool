@@ -207,17 +207,17 @@ final class MoonPhaseTests: XCTestCase {
 final class VisitorRulesTests: XCTestCase {
     func testWhoComesWhen() {
         let sunny = Visitors.candidates(for: WorldContext(timeOfDay: .day, season: .summer, weather: .clear))
-        XCTAssertEqual(Set(sunny), ["crab", "seagull", "fish", "friend", "turtle", "ducks"])
+        XCTAssertEqual(Set(sunny), ["crab", "seagull", "fish", "friend", "turtle", "ducks", "puffin", "whale"])
         XCTAssertLessThan(sunny.filter { $0 == "friend" }.count, sunny.filter { $0 == "crab" }.count, "the friend is rarer")
 
         let rainyNight = Visitors.candidates(for: WorldContext(timeOfDay: .night, season: .autumn, weather: .rain))
-        XCTAssertEqual(Set(rainyNight), ["fish", "friend", "jelly"])
+        XCTAssertEqual(Set(rainyNight), ["fish", "friend", "jelly", "octopus"])
 
         let storm = Visitors.candidates(for: WorldContext(timeOfDay: .day, season: .summer, weather: .storm))
         XCTAssertTrue(storm.isEmpty, "nobody visits in a storm")
 
         let snow = Visitors.candidates(for: WorldContext(timeOfDay: .day, season: .winter, weather: .snow))
-        XCTAssertEqual(Set(snow), ["seagull", "friend"])
+        XCTAssertEqual(Set(snow), ["seagull", "friend", "penguin"])
     }
 
     func testPibboHoldsPawsWithHisFriendAndLooksAtEveryoneElse() {
@@ -238,6 +238,20 @@ final class VisitorRulesTests: XCTestCase {
         let clearNight = Visitors.candidates(for: WorldContext(timeOfDay: .night, season: .summer, weather: .clear))
         XCTAssertTrue(clearNight.contains("jelly"))
         XCTAssertFalse(clearNight.contains("turtle"))
+    }
+
+    func testWinterFolkAndNightFolk() {
+        let winterDay = Visitors.candidates(for: WorldContext(timeOfDay: .day, season: .winter, weather: .clear))
+        XCTAssertTrue(winterDay.contains("penguin"))
+        XCTAssertFalse(winterDay.contains("puffin"), "puffins are away at sea in winter")
+        let summerDay = Visitors.candidates(for: WorldContext(timeOfDay: .day, season: .summer, weather: .clear))
+        XCTAssertFalse(summerDay.contains("penguin"), "the penguin only comes in winter")
+        XCTAssertLessThan(summerDay.filter { $0 == "whale" }.count, summerDay.filter { $0 == "crab" }.count, "the whale is rare")
+        let night = Visitors.candidates(for: WorldContext(timeOfDay: .night, season: .winter, weather: .clear))
+        XCTAssertTrue(night.contains("octopus"))
+        XCTAssertFalse(night.contains("whale"))
+        XCTAssertFalse(night.contains("penguin"))
+        XCTAssertEqual(Visitors.reaction(to: "penguin"), "hello", "he waves to the penguin")
     }
 }
 

@@ -19,15 +19,21 @@ public enum Visitors {
         if !night && !wet && context.weather != .snow && (context.season == .spring || context.season == .summer) {
             result += ["ducks", "ducks"]
         }
+        // v2.6: a penguin in winter (snow suits it), a puffin on dry days, a
+        // little octopus at night and, far off, a whale now and then.
+        if context.season == .winter && !night && context.weather != .storm { result += ["penguin", "penguin"] }
+        if !night && !wet && context.weather != .snow && context.season != .winter { result += ["puffin", "puffin"] }
+        if night && context.weather != .storm { result += ["octopus", "octopus"] }
+        if !night && context.weather != .storm && context.weather != .snow { result += ["whale"] }
         return result
     }
 
     /// What Pibbo does while someone visits: he holds paws with his friend,
-    /// waves to the ducklings and looks at everyone else.
+    /// waves to the ducklings and the penguin and looks at everyone else.
     public static func reaction(to visitor: String) -> String {
         switch visitor {
         case "friend": return "friendpaw"
-        case "ducks": return "hello"
+        case "ducks", "penguin": return "hello"
         default: return "look"
         }
     }

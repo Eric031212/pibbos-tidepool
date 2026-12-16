@@ -90,6 +90,10 @@ PALETTE = {
     "3": (128, 156, 84),   # turtle shell
     "4": (88, 112, 60),    # turtle shell, dark
     "5": (156, 186, 128),  # turtle skin
+    "O": (236, 124, 104),  # octopus (v2.6)
+    "V": (196, 88, 78),    # octopus arms
+    "N": (84, 108, 140),   # whale, far off
+    "Z": (132, 156, 186),  # whale, lit
 }
 
 # The plants' greens per season (flower stem/leaves and the meadow): autumn
@@ -855,6 +859,117 @@ def frame_splashback(i):
     return water(g, i)
 
 
+# ---------------------------------------------------------------- winter tides (v2.6)
+# Five more everyday things he does while out.
+
+def frame_balance(i):
+    """Everyday: balances his shell on his nose, paws out, wobbling."""
+    g = base()
+    remove_shell(g)
+    put(g, [(3, 6), (3, 9)], "e")  # eyes crossed on the shell
+    g = shift(g, 2)
+    col = [7, 8, 7, 6][i]
+    stamp(g, 0, col - 1, [".SS.", "SsSS", ".SS."])
+    left, right = ([(9, 1), (9, 2)], [(10, 13), (10, 14)]) if col >= 7 else ([(10, 1), (10, 2)], [(9, 13), (9, 14)])
+    put(g, left + right, "p")
+    if i == 3:
+        put(g, [(1, 3)], "m")  # whoa
+    return water(nudge(g, [0, 1, 0, -1][i]), i // 2)
+
+
+def frame_sneeze(i):
+    """Everyday: a nose twitch, a big 'ah', a tiny 'choo' and a sniff."""
+    g = base()
+    step = [0, 0, 1, 2, 3, 3, 0, 0][i]
+    if step == 0:
+        eyes(g, "lazy")
+        if i == 1:
+            put(g, [(5, 9)], "c")  # the nose twitches
+    elif step == 1:  # ah...
+        eyes(g, "up")
+        mouth(g, 1)
+        g = shift(g, 0)
+    elif step == 2:  # choo!
+        eyes(g, "closed")
+        put(g, [(7, 7), (7, 8)], "e")
+        g = nudge(g, 1)
+        put(g, [(4, 15), (6, 15), (5, 14), (3, 13)], "W")
+        put(g, [(2, 15)], "u")
+    else:  # a sniff, a little embarrassed
+        eyes(g, "closed")
+        put(g, [(6, 3), (6, 4), (6, 11), (6, 12)], "c")
+    return water(shift(g, 1 if step == 2 else 0), i // 2)
+
+
+def frame_roll(i):
+    """Everyday: rolls over in the water, a splash as he comes round."""
+    if i == 2:  # all the way round: only his tail and bubbles show
+        g = water(blank(), i)
+        put(g, [(11, 6), (11, 7), (12, 8)], "b")
+        put(g, [(10, 6), (12, 7)], "o")
+        put(g, [(10, 10), (9, 11)], "u")
+        return g
+    g = base()
+    if i == 0:
+        eyes(g, "closed")
+        g = shift(g, 1)
+    elif i == 1:
+        remove_shell(g)
+        back_view(g)
+        g = shift(g, 4)
+    else:
+        eyes(g, "closed")
+        mouth(g, 1)
+        put(g, [(6, 3), (6, 12)], "c")
+        g = shift(g, 0 if i == 3 else 1)
+    g = water(g, i)
+    if i == 3:
+        splash(g, wide=True)
+        put(g, [(8, 0), (7, 15)], "W")
+    return g
+
+
+def frame_pebbles(i):
+    """Everyday: stacks little pebbles on his belly, until they tumble."""
+    g = base()
+    remove_shell(g)
+    eyes(g, "open" if i < 3 else "closed")
+    stones = [["RRRR"], [".rr.", "RRRR"], ["..r.", ".rr.", "RRRR"], []][i]
+    if stones:
+        stamp(g, 12 - len(stones), 6, stones)
+        put(g, [(11, 5), (11, 10)], "p")
+    else:  # tumbled: pebbles in the water, a little laugh
+        put(g, [(12, 2), (12, 13), (11, 4)], "r")
+        put(g, [(6, 3), (6, 12)], "c")
+        mouth(g, 1)
+        put(g, [(10, 1), (9, 14)], "W")
+    if i == 2:
+        put(g, [(7, 12), (6, 13)], "m")  # ta-da
+    return water(g, i // 2)
+
+
+def frame_urchin(i):
+    """Everyday: cracks open a sea urchin on his belly and nibbles it."""
+    g = base()
+    remove_shell(g)
+    if i == 0:
+        eyes(g, "open")
+        stamp(g, 8, 5, ["9.9.9.", ".9889.", "988889", ".9889.", "9.9.9."][:4])
+    elif i == 1:
+        eyes(g, "open")
+        stamp(g, 9, 5, [".9889.", "988889", ".9889."])
+        put(g, [(8, 5), (8, 10)], "p")
+        put(g, [(7, 4), (7, 11)], "m")  # tok!
+    else:
+        eyes(g, "closed")
+        stamp(g, 9, 5, [".9..9.", "9YYYY9", ".9889."])
+        put(g, [(7, 7), (7, 8)] if i == 2 else [(7, 7)], "e")
+        put(g, [(6, 3), (6, 12)], "c")
+        if i == 3:
+            put(g, [(1, 13), (2, 14)], "f")  # yum
+    return water(g, i // 2)
+
+
 # ---------------------------------------------------------------- moves while listening (v2.2)
 # While music plays Pibbo now and then sets the plain bob aside for a move:
 # general ones for any music, and each radio theme's own (theme.json "moves").
@@ -1610,7 +1725,8 @@ def garden_stage(stage):
 
 GARDEN_STAGES = 6
 
-POT_FLOWER_KINDS = ["tulip", "daisy", "sunflower", "lavender", "poppy", "bluebell"]
+POT_FLOWER_KINDS = ["tulip", "daisy", "sunflower", "lavender", "poppy", "bluebell",
+                    "rose", "daffodil", "snowdrop", "cosmos", "marigold", "forgetmenot"]
 
 
 def pot_flower(kind):
@@ -1625,6 +1741,12 @@ def pot_flower(kind):
         "lavender": (0, 7, ["898", ".8.", "898"]),
         "poppy": (0, 7, ["MMM", "MqM", ".M."]),
         "bluebell": (1, 7, ["KK.", "0.0", "h.h"]),
+        "rose": (0, 7, ["MMM", "MQM", ".M."]),
+        "daffodil": (0, 6, [".m.m.", "mmYmm", ".mYm."]),
+        "snowdrop": (1, 7, ["KK.", "..X", "..W"]),
+        "cosmos": (0, 6, ["c.c.c", ".cmc.", "c.c.c"]),
+        "marigold": (0, 7, ["LEL", "EjE", "LEL"]),
+        "forgetmenot": (0, 6, [".z.z.", "zzmzz", ".z.z."]),
     }
     top, left, rows = heads[kind]
     stamp(g, top, left, rows)
@@ -1712,6 +1834,8 @@ def snow_cover(cell):
     else:
         put(g, [(10, c) for c in range(3, 16) if c % 5 != 1], "X")
         put(g, [(11, 2)], "X")
+        # v2.6: a little snowman on the rock while it snows (and a while after)
+        stamp(g, 1, 9, [".qqq.", "qqqqq", ".XXX.", "XeXeX", ".XX22", "XMMMX", "XXeXX", "XXXXX", ".XXX."])
     return g
 
 
@@ -1926,6 +2050,113 @@ def visit_ducks():
     return frames, path, 4
 
 
+# winter tides (v2.6): a penguin in winter, a puffin by day, a little octopus
+# at night and, far off, a whale.
+
+PENGUIN = [
+    [".qqq..", "qqqXq.", "qqXeX2", "qXXXq.", "qXXXXq", "qXXXXq", ".qXXq.", ".2..2."],
+    [".qqq..", "qqqXq.", "qqXeX2", "qXXXq.", "qXXXXq", "qXXXXq", ".qXXq.", "..22.."],
+]
+PENGUIN_FLAP = [".qqq..", "qqqXq.", "qqXeX2", "qXXXq.", "qXXXXqq", "qXXXXq.", ".qXXq.", ".2..2."]
+PENGUIN_SLIDE = ["....qqq...", "2qXXXXqqqq", ".qqqqqqqq."]
+
+
+def penguin_frame(pose, i=0):
+    """Standing on the meadow rock (its top is row 11); facing right."""
+    g = blank()
+    if pose == "slide":
+        stamp(g, 8, 3, [r[::-1] for r in PENGUIN_SLIDE])  # belly-sliding off to the left
+        put(g, [(10, 14), (9, 15)], "X")  # a puff of snow
+    else:
+        art = PENGUIN_FLAP if pose == "flap" else PENGUIN[i % 2]
+        if pose == "left":
+            art = [r[::-1] for r in art]
+        stamp(g, 3, 5, art)
+    return g
+
+
+def visit_penguin():
+    """Winter: a little penguin waddles onto the meadow rock, flaps hello,
+    and belly-slides away."""
+    waddle = list(range(-6, 4, 1))
+    frames = [penguin_frame("walk", i) for i in range(len(waddle))]
+    frames += [penguin_frame("walk", 0)] * 2 + [penguin_frame("flap"), penguin_frame("walk", 0)] * 3
+    frames += [penguin_frame("left")] * 2
+    frames += [penguin_frame("slide")] * 6
+    path = waddle + [waddle[-1]] * 8 + [waddle[-1]] * 2 + [3, 0, -3, -6, -10, -14]
+    return frames, path, 4
+
+
+PUFFIN = {
+    "stand": ["..qq..", ".qXXq.", ".qXe22", ".qXqM.", "qqqXq.", "qqXXq.", ".qqq..", ".2.2.."],
+    "bob": ["......", "..qq..", ".qXXq.", ".qXe22", ".qXqM.", "qqqXqq", ".qqqq.", ".2.2.."],
+    "fly": ["q....q", "qq..qq", ".qXXq.", ".qXe22", "..qqM.", "......", "......", "......"],
+}
+
+
+def puffin_frame(pose, top=3):
+    g = blank()
+    stamp(g, top, 6, PUFFIN[pose])
+    return g
+
+
+def visit_puffin():
+    """By day: a puffin flutters down onto the meadow rock, bobs its head, flies off."""
+    frames = [puffin_frame("fly", 0), puffin_frame("fly", 1), puffin_frame("fly", 2)]
+    frames += [puffin_frame("stand")] * 2 + [puffin_frame("bob"), puffin_frame("stand")] * 3
+    frames += [puffin_frame("fly", 2), puffin_frame("fly", 0)]
+    path = [-6, -2, 2] + [4] * 8 + [8, 14]
+    return frames, path, 3
+
+
+OCTOPUS = [".OOO.", "OOOOO", "OeOeO", "OOOOO"]
+OCTO_ARMS = [["V.V.V", ".V.V."], [".V.V.", "V.V.V"]]
+
+
+def octopus_frame(i, top, wave=False):
+    """Night: a little octopus at the surface, tentacles in the water."""
+    g = blank()
+    stamp(g, top, 5, OCTOPUS)
+    if top <= 9:
+        stamp(g, top + 4, 5, OCTO_ARMS[i % 2])
+    if wave:  # one arm up, waving
+        put(g, [(top + 1, 10), (top, 11), (top - 1, 11)], "V")
+    for r in range(14, SIZE):
+        g[r] = ["."] * SIZE
+    return g
+
+
+def visit_octopus():
+    """Night: a little octopus peeks up between the flower and Pibbo, waves an
+    arm, and slips away in a puff of ink."""
+    tops = [13, 11, 10, 9]
+    frames = [octopus_frame(i, t) for i, t in enumerate(tops)]
+    frames += [octopus_frame(i, 9, wave=i % 2 == 0) for i in range(8)]
+    frames += [octopus_frame(0, 10), octopus_frame(1, 12)]
+    ink = blank()
+    put(ink, [(12, 6), (12, 8), (11, 7), (13, 7), (12, 10)], "v")
+    frames += [ink]
+    return frames, [20] * len(frames), 3
+
+
+def whale_frame(i):
+    """Far off: a whale's back rolling at the water line and a spout of spray."""
+    g = blank()
+    back = [None, [".NN."], [".NNN.", "NZNNN"], [".NNN.", "NZNNN"],
+            [".NNN.", "NZNNN"], [".NN.", "NNNN"], ["N..N", ".NN."], [".N.N", "..N."], None][i]
+    if back:
+        stamp(g, 15 - len(back), 4, back)
+    spout = [[], [], [(11, 5)], [(10, 5), (9, 4), (9, 6)], [(8, 5), (7, 4), (7, 6), (8, 3), (8, 7)], [(9, 4), (9, 6)], [], [], []][i]
+    put(g, spout, "W")
+    return g
+
+
+def visit_whale():
+    """Now and then, far off: a whale surfaces, blows and dives, tail last."""
+    frames = [whale_frame(i) for i in range(9)]
+    return frames, [8, 8, 9, 9, 10, 10, 11, 11, 12], 3
+
+
 VISIT_WRAP = 8  # long visits wrap onto further rows, 8 frames per row (keeps the sheet narrow)
 
 VISITORS = {
@@ -1937,6 +2168,10 @@ VISITORS = {
     "turtle": visit_turtle,
     "jelly": visit_jelly,
     "ducks": visit_ducks,
+    "penguin": visit_penguin,
+    "puffin": visit_puffin,
+    "octopus": visit_octopus,
+    "whale": visit_whale,
 }
 
 
@@ -1975,6 +2210,35 @@ def rainbow_cells():
             if 0 <= band < len(RAINBOW_BANDS):
                 px[x, y] = RAINBOW_BANDS[band] + (RAINBOW_ALPHA,)
     return [img.crop((k * SIZE, 0, (k + 1) * SIZE, SIZE)) for k in range(3)]
+
+
+# The aurora (v2.6): now and then on a clear winter night, in place of a
+# shooting star, ribbons of light wave over the whole pool (meadow, flower,
+# Pibbo: three rows of frames). See-through, fading in and out.
+AURORA_FRAMES = 16
+AURORA_COLORS = [(120, 236, 170), (96, 210, 190), (150, 128, 226)]
+
+
+def aurora_cells():
+    import math
+    width = SIZE * 3
+    cells = [[], [], []]
+    for f in range(AURORA_FRAMES):
+        fade = min(1.0, (f + 1) / 4, (AURORA_FRAMES - f) / 4)
+        img = Image.new("RGBA", (width, SIZE), (0, 0, 0, 0))
+        px = img.load()
+        for x in range(width):
+            for band, (amp, base, phase) in enumerate(((2.0, 3, 0.0), (1.5, 5, 1.7), (1.2, 7, 3.1))):
+                top = int(round(base + amp * math.sin(x / 5.0 + f * 0.55 + phase)))
+                height = 2 + (x + f + band) % 3 // 2
+                for y in range(top, min(top + height, 10)):
+                    if 0 <= y:
+                        a = int((150 if y == top else 90) * fade)
+                        if a > 0 and px[x, y][3] < a:
+                            px[x, y] = AURORA_COLORS[band] + (a,)
+        for k in range(3):
+            cells[k].append(img.crop((k * SIZE, 0, (k + 1) * SIZE, SIZE)))
+    return cells
 
 
 WEATHER_EFFECTS = {
@@ -2356,6 +2620,12 @@ ACTIONS = {
     "giggle": (frame_giggle, 4, 6),
     "purr": (frame_purr, 4, 3),
     "splashback": (frame_splashback, 4, 6),
+    # winter tides (v2.6): more everyday things
+    "balance": (frame_balance, 4, 3),
+    "sneeze": (frame_sneeze, 8, 4),
+    "roll": (frame_roll, 4, 4),
+    "pebbles": (frame_pebbles, 4, 2),
+    "urchin": (frame_urchin, 4, 3),
 }
 
 
@@ -2521,6 +2791,14 @@ ICONS = {
            "...KKK...", "....K....", "....K...."],
     "🐸": [".........", ".kk...kk.", "kXek.kXek", "kkkkkkkkk", "kkKKKKKkk", ".kkkkkkk.",
            "kk.....kk", ".........", "........."],
+    "🐧": ["...qqq...", "..qqXqq..", "..qXeX2..", ".qqXXXqq.", ".qXXXXXq.", ".qXXXXXq.",
+           "..qXXXq..", "..2...2..", "........."],
+    "🐙": [".........", "..OOOOO..", ".OOOOOOO.", ".OeOOOeO.", ".OOOOOOO.", "..OOOOO..",
+           ".V.V.V.V.", "V.V...V.V", "........."],
+    "🐋": [".........", "...W.W...", "....W....", "....NNN..", "..NNNNNN.", ".NZNNNNNN",
+           "NNNNNNNN.", "wwwwwwwww", "........."],
+    "🪨": [".........", ".........", "...rrr...", "..rrrrr..", ".rrrRrrr.", ".rRrrrrR.",
+           "rrrrrrrrR", ".RRRRRRR.", "........."],
     "❄": ["....x....", ".x..x..x.", "..x.x.x..", "...xxx...", "xxxxxxxxx",
           "...xxx...", "..x.x.x..", ".x..x..x.", "....x...."],
 }
@@ -2668,7 +2946,7 @@ def build_skin():
     visits = {name: fn() for name, fn in VISITORS.items()}
     max_frames = max(max(n for _, (_, n, _) in entries), GARDEN_STAGES, MEADOW_STAGES, VISIT_WRAP)
     visit_rows = {name: -(-len(fn()[0]) // VISIT_WRAP) for name, fn in VISITORS.items()}
-    rows = len(entries) + 1 + len(OUTFITS) * len(entries) + DECOR_ROWS + len(PROPS) + 6 + len(WEATHER_EFFECTS) + sum(visit_rows.values()) + len(DRIFT_SEASONS) + len(SEASON_DECOR) + len(SEASON_MEADOW) + 2 * len(SEASON_GREENS) + len(POT_FLOWER_KINDS)
+    rows = len(entries) + 1 + len(OUTFITS) * len(entries) + DECOR_ROWS + len(PROPS) + 6 + len(WEATHER_EFFECTS) + sum(visit_rows.values()) + len(DRIFT_SEASONS) + len(SEASON_DECOR) + len(SEASON_MEADOW) + 2 * len(SEASON_GREENS) + len(POT_FLOWER_KINDS) + 6
     sheet = Image.new("RGBA", (SIZE * max_frames, SIZE * rows), (0, 0, 0, 0))
     frames = {}
     for row, (name, (fn, n, _)) in enumerate(entries):
@@ -2774,6 +3052,11 @@ def build_skin():
             frames[f"{prefix}:{key}"] = [to_image(fn(i)) for i in range(n)]
             for i, f in enumerate(frames[f"{prefix}:{key}"]):
                 sheet.paste(f, (i * SIZE, rows_out[key] * SIZE))
+    aurora_row = row
+    for k, cell_frames in enumerate(aurora_cells()):
+        frames[f"aurora:{k}"] = cell_frames
+        for i, f in enumerate(cell_frames):
+            sheet.paste(f, ((i % 8) * SIZE, (aurora_row + 2 * k + i // 8) * SIZE))
     sheet.save(SKIN_DIR / "sprites.png")
 
     manifest = {
@@ -2789,6 +3072,7 @@ def build_skin():
         "meadow": {"row": meadow_row, "stages": MEADOW_STAGES},
         "bottle": {"row": bottle_row, "frames": 4, "fps": 2},
         "shootingStar": {"row": star_row, "frames": SHOOTING_STAR_FRAMES, "fps": 10, "loop": False},
+        "aurora": [{"row": aurora_row + 2 * k, "frames": AURORA_FRAMES, "fps": 2, "loop": False, "wrap": 8} for k in range(3)],
         "moonGlint": {"glint": hex_rgb(PALETTE["W"]), "water": hex_rgb(PALETTE["w"])},
         "snowCover": {"row": snow_row, "stages": 2},
         "gift": {"row": gift_row, "stages": 1},
@@ -3347,6 +3631,13 @@ FLOWER_COLORS = {  # kind -> (main, dark, centre)
     "lavender": ("8", "9", "8"),
     "poppy": ("M", "Q", "q"),
     "bluebell": ("0", "h", "0"),
+    # v2.6
+    "rose": ("M", "Q", "Q"),
+    "daffodil": ("m", "Y", "Y"),
+    "snowdrop": ("W", "z", "k"),
+    "cosmos": ("c", "F", "m"),
+    "marigold": ("L", "E", "j"),
+    "forgetmenot": ("z", "h", "m"),
 }
 
 
@@ -3371,12 +3662,25 @@ GARDEN_SNAIL = [
 ]
 
 
-def garden_background():
+GARDEN_SEASON_GREENS = {  # v2.6: grass, tree and bushes by season (summer: as drawn)
+    "spring": {},
+    "autumn": {"k": "a", "K": "E"},
+    "winter": {"k": "i", "K": "I"},
+}
+WINTER_GRASS = ((214, 222, 214), (196, 206, 200))  # grass under a thin snow
+
+
+def garden_background(season=None):
     """Sky, a strip of sea, sand, a little fence, the shed, a stone path,
-    bushes and wildflowers on the grass. Clouds and glints are sprites (they move)."""
+    bushes and wildflowers on the grass. Clouds and glints are sprites (they move).
+    v2.6: dressed for the season (blossom, turning leaves, snow)."""
     img = Image.new("RGBA", (GAME_W, GAME_H), (0, 0, 0, 255))
     px = img.load()
     sky = [(214, 236, 248), (200, 228, 244), (188, 220, 240)]
+    greens = GARDEN_SEASON_GREENS.get(season, {})
+
+    def leafy(rows):
+        return [r.translate(str.maketrans(greens)) for r in rows] if greens else rows
     for y in range(GAME_H):
         for x in range(GAME_W):
             if y < 30:
@@ -3387,6 +3691,10 @@ def garden_background():
                 c = GARDEN_PALETTE["3"]
             else:
                 c = GARDEN_PALETTE["2"] if (x * 5 + y * 3) % 17 == 0 else GARDEN_PALETTE["1"]
+                if season == "winter":
+                    c = WINTER_GRASS[1] if (x * 5 + y * 3) % 17 == 0 else WINTER_GRASS[0]
+                elif season == "autumn" and (x * 5 + y * 3) % 17 == 0:
+                    c = (196, 168, 96)
             px[x, y] = c + (255,)
     # the fence between the sand and the grass
     for x in range(0, GAME_W):
@@ -3424,7 +3732,13 @@ def garden_background():
         ".....DD.....",
         "....DDDD....",
     ]
-    img.alpha_composite(to_image(tree, GARDEN_PALETTE), (0, 46))
+    if season == "spring":  # in blossom
+        tree = ["".join("f" if ch == "M" or (ch == "k" and (i * 3 + n) % 4 == 0) else ch for i, ch in enumerate(row))
+                for n, row in enumerate(tree)]
+    elif season == "winter":  # bare branches with snow on them
+        tree = ["....X..X....", "..XD.DD.DX..", ".X.D.DD.D.X.", "..D..DD..D..", "...D.DD.D...", "....DDDD....",
+                ".....DD.....", "....DDDD....", ".....DD.....", ".....DD.....", "....DDDD...."]
+    img.alpha_composite(to_image(leafy(tree), GARDEN_PALETTE), (0, 46))
     # the shed, top right, with a watering can beside it
     shed = [
         ".......MMMM.......",
@@ -3440,12 +3754,14 @@ def garden_background():
         ".oUUUUUUUUUoDDoUo.",
         ".oooooooooooooooo.",
     ]
+    if season == "winter":  # snow on the roof
+        shed = [r.replace("M", "X") if n < 3 else r for n, r in enumerate(shed)]
     img.alpha_composite(to_image(shed, GARDEN_PALETTE), (141, 37))
     img.alpha_composite(to_image(["..GG.", ".g..g", "gggg.", "gggg."], GARDEN_PALETTE), (134, 45))
     # bushes at the right edge
     bush = ["...kkkk...", ".kkkKkkkk.", "kkkkkkKkkk", "kKkkfkkkkk", "kkkkkkkKkk", ".kkKkkkkk."]
-    img.alpha_composite(to_image(bush, GARDEN_PALETTE), (150, 84))
-    img.alpha_composite(to_image([r.replace("f", "M") for r in bush], GARDEN_PALETTE), (146, 108))
+    img.alpha_composite(to_image(leafy(bush), GARDEN_PALETTE), (150, 84))
+    img.alpha_composite(to_image(leafy([r.replace("f", "M") for r in bush]), GARDEN_PALETTE), (146, 108))
     # a little pond with two lily pads (v2.5; the frog is a sprite)
     for y in range(GARDEN_POND[1] - 7, GARDEN_POND[1] + 8):
         for x in range(GARDEN_POND[0] - 17, GARDEN_POND[0] + 18):
@@ -3467,6 +3783,38 @@ def garden_background():
         for dx, dy in ((0, 0), (2, 1), (1, -1)):
             px[x + dx, y + dy] = GARDEN_PALETTE[c] + (255,)
         px[x + 1, y + 1] = GARDEN_PALETTE["K"] + (255,)
+    if season == "winter":  # snow along the fence rail and on the posts; the pond iced over
+        for x in range(0, GAME_W):
+            px[x, 44] = PALETTE["X"] + (255,)
+        for x in range(2, GAME_W, 10):
+            px[x, 41] = PALETTE["X"] + (255,)
+            px[x + 1, 41] = PALETTE["X"] + (255,)
+        for y in range(GARDEN_POND[1] - 7, GARDEN_POND[1] + 8):
+            for x in range(GARDEN_POND[0] - 17, GARDEN_POND[0] + 18):
+                if px[x, y][:3] in (PALETTE["w"], PALETTE["x"], PALETTE["W"]):
+                    px[x, y] = ((220, 236, 244) if (x + y) % 9 else (250, 250, 255)) + (255,)
+    elif season == "autumn":  # fallen leaves on the grass
+        for (x, y) in ((30, 56), (58, 62), (120, 58), (8, 96), (40, 112), (92, 100), (132, 106), (110, 84), (64, 88)):
+            px[x, y] = PALETTE["L"] + (255,)
+            px[x + 1, y] = PALETTE["a"] + (255,)
+            px[x, y + 1] = PALETTE["E"] + (255,)
+    return img
+
+
+def garden_tint(kind):
+    """The light of the hour laid over the garden (v2.6): a soft pink with a
+    low mist at dawn, gold at dusk, deep blue at night."""
+    img = Image.new("RGBA", (GAME_W, GAME_H), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(GAME_H):
+        for x in range(GAME_W):
+            if kind == "dawn":
+                mist = 60 if 52 <= y <= 70 and (x // 4 + y) % 3 else 0
+                px[x, y] = (255, 214, 224, 46 + mist // 2) if not mist else (255, 248, 250, 70)
+            elif kind == "dusk":
+                px[x, y] = (255, 150, 70, 62 if y < 30 else 48)
+            else:
+                px[x, y] = (18, 26, 74, 128 if y < 30 else 110)
     return img
 
 
@@ -3530,6 +3878,21 @@ def garden_plant(kind, stage):
             put(g, [(t - 1, 8), (t - 2, 9), (t - 2, 10), (t - 1, 11)], "K")
             for r, c in ((t - 1, 9), (t, 11), (t, 7)):
                 stamp(g, r + 1, c - 1, ["000", "0h0"])
+        elif kind == "rose":  # a spiral of red petals
+            stamp(g, t - 3, 6, [".MMM.", "MQMMM", "MMQQM", ".MMM."])
+            put(g, [(t + 1, 9), (t + 2, 10)], "k")
+        elif kind == "daffodil":  # yellow petals round an orange trumpet
+            stamp(g, t - 3, 6, ["m.m.m", ".mYm.", "mYYYm", ".mmm."])
+        elif kind == "snowdrop":  # nodding white bells
+            put(g, [(t - 1, 8), (t - 2, 9), (t - 1, 10)], "K")
+            stamp(g, t, 9, ["XWX", ".X.", "..."])
+            stamp(g, t - 1, 5, [".k.", "XWX", ".X."])
+        elif kind == "cosmos":  # a ring of pink petals
+            stamp(g, t - 3, 6, ["c.c.c", ".cmc.", "cmmmc", ".cFc."])
+        elif kind == "marigold":  # a round orange pompom
+            stamp(g, t - 3, 6, [".LEL.", "LELEL", "ELjLE", ".LEL."])
+        elif kind == "forgetmenot":  # little sky-blue clusters
+            stamp(g, t - 2, 5, [".z...z.", "zmz.zmz", ".z.z.z.", "...zmz.", "....z.."])
     return to_image(g, GARDEN_PALETTE)
 
 
@@ -3588,6 +3951,19 @@ def garden_pibbo(i):
     return to_image(g, GARDEN_PALETTE)
 
 
+def garden_pibbo_scarf(i):
+    """Winter: Pibbo in the garden with a red scarf (v2.6)."""
+    img = garden_pibbo(i)
+    px = img.load()
+    dy = 1 if i == 3 else 0
+    for x in range(4, 12):
+        px[x, 8 + dy] = PALETTE["M"] + (255,)
+    for y in (9, 10):
+        px[11, y + dy] = PALETTE["M"] + (255,)
+    px[12, 10 + dy] = PALETTE["Q"] + (255,)
+    return img
+
+
 def garden_items():
     """(name, [frames]) for the garden, in sheet order."""
     items = [("background", [garden_background()]), ("soil", [garden_soil(False), garden_soil(True)]),
@@ -3605,6 +3981,16 @@ def garden_items():
               ("robin", [to_image(f, GARDEN_PALETTE) for f in GARDEN_ROBIN]),
               ("snail", [to_image(f, GARDEN_PALETTE) for f in GARDEN_SNAIL]),
               ("ripple", [to_image([".WWWWWW.", "W......W"], GARDEN_PALETTE), to_image(["W.WWWW.W", "........"], GARDEN_PALETTE)])]
+    # v2.6: the garden by season and hour
+    items += [("backgroundSpring", [garden_background("spring")]), ("backgroundAutumn", [garden_background("autumn")]),
+              ("backgroundWinter", [garden_background("winter")]),
+              ("tint", [garden_tint(k) for k in ("dawn", "dusk", "night")]),
+              ("pibboScarf", [garden_pibbo_scarf(i) for i in range(7)]),
+              ("star", [to_image([".X.", "XmX", ".X."], GARDEN_PALETTE), to_image(["...", ".X.", "..."], GARDEN_PALETTE)]),
+              ("lantern", [to_image([".Y.Y.", "YoooY", ".oyo.", "Yoyo.", ".ooo.", "Y...Y"], GARDEN_PALETTE),
+                           to_image(["..Y..", ".ooo.", "YoyoY", ".oyo.", ".ooo.", "..Y.."], GARDEN_PALETTE)]),
+              ("firefly", [to_image(["y"], GARDEN_PALETTE)]),
+              ("leaf", [to_image(["LL.", ".La"], PALETTE), to_image([".L.", "LaL"], PALETTE)])]
     return items
 
 
@@ -3648,6 +4034,47 @@ def kelphop_items():
     ]
 
 
+# ---- Pebble Stack 🪨 (v2.6): drop pebbles onto a stack on a rock in the sea
+
+PEBBLE_TINTS = [("r", "R", "X"), ((176, 160, 142), (138, 124, 108), (214, 202, 186)), ((150, 160, 170), (112, 120, 132), (196, 204, 212))]
+PEBBLE_WIDTHS = list(range(2, 41, 2))  # must match Games/PebbleStack.widths
+
+
+def pebble_image(width, tint):
+    """A flat pebble, 6 rows: rounded ends, a light top edge, a darker underside."""
+    main, dark, light = (GARDEN_PALETTE[c] if isinstance(c, str) else c for c in PEBBLE_TINTS[tint])
+    img = Image.new("RGBA", (width, 6), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(6):
+        for x in range(width):
+            end = min(x, width - 1 - x)
+            if width > 3 and end == 0 and y in (0, 5):
+                continue  # rounded corners
+            if y == 0 or (y == 1 and end == 0):
+                c = light
+            elif y >= 4:
+                c = dark
+            else:
+                c = dark if (x * 7 + y * 3 + tint) % 11 == 0 else main
+            px[x, y] = c + (255,)
+    return img
+
+
+def pebblestack_items():
+    """name -> frames: the base rock, a pebble of every width, a puff of dust."""
+    base = ["....rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.....",
+            "..rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..",
+            ".rrRrrrrrrrrRrrrrrrrrrrrrrrRrrrrrrrrrrrrrrRrrrrrrrrrRrr.",
+            "rrrrrrrrRrrrrrrrrrrRrrrrrrrrrrrrrrRrrrrrrrrrrrrRrrrrrrrr",
+            "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+            "wwwwwWwwwwwwwwwwwwwWwwwwwwwwwwwwwwwwwwWwwwwwwwwwwwwwwwww",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]
+    items = [("base", [to_image(base, GARDEN_PALETTE)])]
+    items += [(f"pebble{w}", [pebble_image(w, t) for t in range(len(PEBBLE_TINTS))]) for w in PEBBLE_WIDTHS]
+    items += [("dust", [to_image(["W......W", ".W....W."], PALETTE), to_image(["W........W", "..........", ".W......W."], PALETTE)])]
+    return items
+
+
 def build_games():
     """games.png + games.json: the game window frame and every game's art."""
     GAMES_DIR.mkdir(parents=True, exist_ok=True)
@@ -3678,8 +4105,12 @@ def build_games():
     for name, frames in kelphop_items():
         kelp_rows.append((name, frames, y))
         y += frames[0].height
+    stack_rows = []
+    for name, frames in pebblestack_items():
+        stack_rows.append((name, frames, y))
+        y += frames[0].height
     sheet = Image.new("RGBA", (width, y), (0, 0, 0, 0))
-    for name, frames, top in garden_rows + kelp_rows:
+    for name, frames, top in garden_rows + kelp_rows + stack_rows:
         for i, frame in enumerate(frames):
             sheet.alpha_composite(frame, (i * frame.width, top))
     catch_meta = {}
@@ -3721,6 +4152,13 @@ def build_games():
                for name, frames, top in kelp_rows},
             **{f"garden.{name}": {"x": 0, "y": top, "w": frames[0].width, "h": frames[0].height, "frames": len(frames)}
                for name, frames, top in garden_rows},
+            # Pebble Stack shares the sea, Kelp Hop's Pibbo and Shell Catch's effects
+            "pebbleStack.background": {"x": 0, "y": y_bg, "w": GAME_W, "h": GAME_H, "frames": 1},
+            **{f"pebbleStack.{name}": catch_meta[f"shellCatch.{name}"] for name in ("sparkle", "splash")},
+            "pebbleStack.pibbo": next({"x": 0, "y": top, "w": f[0].width, "h": f[0].height, "frames": len(f)}
+                                      for name, f, top in kelp_rows if name == "pibbo"),
+            **{f"pebbleStack.{name}": {"x": 0, "y": top, "w": frames[0].width, "h": frames[0].height, "frames": len(frames)}
+               for name, frames, top in stack_rows},
         },
     }
     (GAMES_DIR / "games.json").write_text(json.dumps(meta, indent=1) + "\n")
@@ -3756,6 +4194,18 @@ def build_games():
     hop.alpha_composite(catch["shell"][0], (PLAYFIELD_X + 138, PLAYFIELD_Y + 92))
     hop.alpha_composite(catch["golden"][0], (PLAYFIELD_X + 98, PLAYFIELD_Y + 70))
     hop.resize((CHROME_W * 4, CHROME_H * 4), Image.NEAREST).save(GAMES_DIR / "preview-kelphop.png")
+
+    # Pebble Stack mid-round: a stack on the rock, a pebble sliding above
+    stack_art = dict((name, frames) for name, frames, _ in stack_rows)
+    peb = chrome.copy()
+    peb.alpha_composite(background, (PLAYFIELD_X, PLAYFIELD_Y))
+    peb.alpha_composite(stack_art["base"][0], (PLAYFIELD_X + 52, PLAYFIELD_Y + 100))
+    for k, (x, w) in enumerate([(60, 40), (62, 38), (62, 38), (66, 32), (66, 32), (70, 28), (68, 28)]):
+        peb.alpha_composite(stack_art[f"pebble{w}"][k % 3], (PLAYFIELD_X + x, PLAYFIELD_Y + 94 - k * 6))
+    peb.alpha_composite(stack_art["pebble28"][1], (PLAYFIELD_X + 104, PLAYFIELD_Y + 22))
+    peb.alpha_composite(kelp["pibbo"][0], (PLAYFIELD_X + 8, PLAYFIELD_Y + 94))
+    peb.alpha_composite(catch["sparkle"][0], (PLAYFIELD_X + 76, PLAYFIELD_Y + 46))
+    peb.resize((CHROME_W * 4, CHROME_H * 4), Image.NEAREST).save(GAMES_DIR / "preview-pebblestack.png")
 
     # the garden with something in every stage
     art = dict((name, frames) for name, frames, _ in garden_rows)

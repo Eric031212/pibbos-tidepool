@@ -68,7 +68,7 @@ final class PetController {
     private var hasGift = false
     private static let seagullVisitsKey = "seagullVisits"
     private static let hasGiftKey = "seagullGiftBrought"
-    /// `--visitor <crab|seagull|fish|friend|turtle|jelly|ducks>`: only that visitor, every few seconds.
+    /// `--visitor <crab|seagull|fish|friend|turtle|jelly|ducks|penguin|puffin|octopus|whale>`: only that visitor, every few seconds.
     private static let forcedVisitor: String? = {
         let args = CommandLine.arguments
         guard let i = args.firstIndex(of: "--visitor"), i + 1 < args.count else { return nil }
@@ -127,7 +127,7 @@ final class PetController {
         renderer.layer.frame.origin.x = petX
         bottleHitRange = gardenX...(gardenX + cell / 4)
         renderer.starLayer.frame.origin.x = renderer.hasGarden ? gardenX : petX
-        panel = PetPanel(layers: [renderer.bottleLayer, renderer.gardenLayer, renderer.visitorLayer, renderer.rippleLayer,
+        panel = PetPanel(layers: [renderer.auroraLayer, renderer.bottleLayer, renderer.gardenLayer, renderer.visitorLayer, renderer.rippleLayer,
                                   renderer.layer, renderer.starLayer],
                          size: NSSize(width: petX + cell, height: cell),
                          petRect: NSRect(x: petX, y: 0, width: cell, height: cell))
@@ -197,7 +197,9 @@ final class PetController {
             case .snow: weather = "snow"
             default: weather = nil
             }
-            return GardenGame(store: self.garden, clock: self.gardenClock, weather: weather)
+            let context = self.worldMonitor.context
+            return GardenGame(store: self.garden, clock: self.gardenClock, weather: weather,
+                              lighting: context.timeOfDay.rawValue, season: context.season.rawValue)
         }
         renderer.potFlower = garden.load().potFlower?.rawValue
 
