@@ -197,7 +197,9 @@ final class PetController {
             case .snow: weather = "snow"
             default: weather = nil
             }
-            return GardenGame(store: self.garden, clock: self.gardenClock, weather: weather)
+            let context = self.worldMonitor.context
+            return GardenGame(store: self.garden, clock: self.gardenClock, weather: weather,
+                              lighting: context.timeOfDay.rawValue, season: context.season.rawValue)
         }
         renderer.potFlower = garden.load().potFlower?.rawValue
 

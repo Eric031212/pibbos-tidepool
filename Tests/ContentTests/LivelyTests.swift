@@ -51,4 +51,13 @@ final class LivelyTests: XCTestCase {
             XCTAssertEqual(try pack().resolve(Visitors.reaction(to: visitor)).name, Visitors.reaction(to: visitor))
         }
     }
+
+    func testTheAuroraSpansThePool() throws {
+        let aurora = try XCTUnwrap(try pack().manifest.aurora)
+        XCTAssertEqual(aurora.count, 3, "meadow, flower and Pibbo")
+        for piece in aurora {
+            XCTAssertFalse(piece.loops, "it plays once")
+            XCTAssertEqual(piece.frames, aurora[0].frames, "the pieces play together")
+        }
+    }
 }

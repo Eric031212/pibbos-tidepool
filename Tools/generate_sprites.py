@@ -3662,12 +3662,25 @@ GARDEN_SNAIL = [
 ]
 
 
-def garden_background():
+GARDEN_SEASON_GREENS = {  # v2.6: grass, tree and bushes by season (summer: as drawn)
+    "spring": {},
+    "autumn": {"k": "a", "K": "E"},
+    "winter": {"k": "i", "K": "I"},
+}
+WINTER_GRASS = ((214, 222, 214), (196, 206, 200))  # grass under a thin snow
+
+
+def garden_background(season=None):
     """Sky, a strip of sea, sand, a little fence, the shed, a stone path,
-    bushes and wildflowers on the grass. Clouds and glints are sprites (they move)."""
+    bushes and wildflowers on the grass. Clouds and glints are sprites (they move).
+    v2.6: dressed for the season (blossom, turning leaves, snow)."""
     img = Image.new("RGBA", (GAME_W, GAME_H), (0, 0, 0, 255))
     px = img.load()
     sky = [(214, 236, 248), (200, 228, 244), (188, 220, 240)]
+    greens = GARDEN_SEASON_GREENS.get(season, {})
+
+    def leafy(rows):
+        return [r.translate(str.maketrans(greens)) for r in rows] if greens else rows
     for y in range(GAME_H):
         for x in range(GAME_W):
             if y < 30:
@@ -3678,6 +3691,10 @@ def garden_background():
                 c = GARDEN_PALETTE["3"]
             else:
                 c = GARDEN_PALETTE["2"] if (x * 5 + y * 3) % 17 == 0 else GARDEN_PALETTE["1"]
+                if season == "winter":
+                    c = WINTER_GRASS[1] if (x * 5 + y * 3) % 17 == 0 else WINTER_GRASS[0]
+                elif season == "autumn" and (x * 5 + y * 3) % 17 == 0:
+                    c = (196, 168, 96)
             px[x, y] = c + (255,)
     # the fence between the sand and the grass
     for x in range(0, GAME_W):
@@ -3715,7 +3732,13 @@ def garden_background():
         ".....DD.....",
         "....DDDD....",
     ]
-    img.alpha_composite(to_image(tree, GARDEN_PALETTE), (0, 46))
+    if season == "spring":  # in blossom
+        tree = ["".join("f" if ch == "M" or (ch == "k" and (i * 3 + n) % 4 == 0) else ch for i, ch in enumerate(row))
+                for n, row in enumerate(tree)]
+    elif season == "winter":  # bare branches with snow on them
+        tree = ["....X..X....", "..XD.DD.DX..", ".X.D.DD.D.X.", "..D..DD..D..", "...D.DD.D...", "....DDDD....",
+                ".....DD.....", "....DDDD....", ".....DD.....", ".....DD.....", "....DDDD...."]
+    img.alpha_composite(to_image(leafy(tree), GARDEN_PALETTE), (0, 46))
     # the shed, top right, with a watering can beside it
     shed = [
         ".......MMMM.......",
@@ -3731,12 +3754,14 @@ def garden_background():
         ".oUUUUUUUUUoDDoUo.",
         ".oooooooooooooooo.",
     ]
+    if season == "winter":  # snow on the roof
+        shed = [r.replace("M", "X") if n < 3 else r for n, r in enumerate(shed)]
     img.alpha_composite(to_image(shed, GARDEN_PALETTE), (141, 37))
     img.alpha_composite(to_image(["..GG.", ".g..g", "gggg.", "gggg."], GARDEN_PALETTE), (134, 45))
     # bushes at the right edge
     bush = ["...kkkk...", ".kkkKkkkk.", "kkkkkkKkkk", "kKkkfkkkkk", "kkkkkkkKkk", ".kkKkkkkk."]
-    img.alpha_composite(to_image(bush, GARDEN_PALETTE), (150, 84))
-    img.alpha_composite(to_image([r.replace("f", "M") for r in bush], GARDEN_PALETTE), (146, 108))
+    img.alpha_composite(to_image(leafy(bush), GARDEN_PALETTE), (150, 84))
+    img.alpha_composite(to_image(leafy([r.replace("f", "M") for r in bush]), GARDEN_PALETTE), (146, 108))
     # a little pond with two lily pads (v2.5; the frog is a sprite)
     for y in range(GARDEN_POND[1] - 7, GARDEN_POND[1] + 8):
         for x in range(GARDEN_POND[0] - 17, GARDEN_POND[0] + 18):
@@ -3758,6 +3783,38 @@ def garden_background():
         for dx, dy in ((0, 0), (2, 1), (1, -1)):
             px[x + dx, y + dy] = GARDEN_PALETTE[c] + (255,)
         px[x + 1, y + 1] = GARDEN_PALETTE["K"] + (255,)
+    if season == "winter":  # snow along the fence rail and on the posts; the pond iced over
+        for x in range(0, GAME_W):
+            px[x, 44] = PALETTE["X"] + (255,)
+        for x in range(2, GAME_W, 10):
+            px[x, 41] = PALETTE["X"] + (255,)
+            px[x + 1, 41] = PALETTE["X"] + (255,)
+        for y in range(GARDEN_POND[1] - 7, GARDEN_POND[1] + 8):
+            for x in range(GARDEN_POND[0] - 17, GARDEN_POND[0] + 18):
+                if px[x, y][:3] in (PALETTE["w"], PALETTE["x"], PALETTE["W"]):
+                    px[x, y] = ((220, 236, 244) if (x + y) % 9 else (250, 250, 255)) + (255,)
+    elif season == "autumn":  # fallen leaves on the grass
+        for (x, y) in ((30, 56), (58, 62), (120, 58), (8, 96), (40, 112), (92, 100), (132, 106), (110, 84), (64, 88)):
+            px[x, y] = PALETTE["L"] + (255,)
+            px[x + 1, y] = PALETTE["a"] + (255,)
+            px[x, y + 1] = PALETTE["E"] + (255,)
+    return img
+
+
+def garden_tint(kind):
+    """The light of the hour laid over the garden (v2.6): a soft pink with a
+    low mist at dawn, gold at dusk, deep blue at night."""
+    img = Image.new("RGBA", (GAME_W, GAME_H), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(GAME_H):
+        for x in range(GAME_W):
+            if kind == "dawn":
+                mist = 60 if 52 <= y <= 70 and (x // 4 + y) % 3 else 0
+                px[x, y] = (255, 214, 224, 46 + mist // 2) if not mist else (255, 248, 250, 70)
+            elif kind == "dusk":
+                px[x, y] = (255, 150, 70, 62 if y < 30 else 48)
+            else:
+                px[x, y] = (18, 26, 74, 128 if y < 30 else 110)
     return img
 
 
@@ -3894,6 +3951,19 @@ def garden_pibbo(i):
     return to_image(g, GARDEN_PALETTE)
 
 
+def garden_pibbo_scarf(i):
+    """Winter: Pibbo in the garden with a red scarf (v2.6)."""
+    img = garden_pibbo(i)
+    px = img.load()
+    dy = 1 if i == 3 else 0
+    for x in range(4, 12):
+        px[x, 8 + dy] = PALETTE["M"] + (255,)
+    for y in (9, 10):
+        px[11, y + dy] = PALETTE["M"] + (255,)
+    px[12, 10 + dy] = PALETTE["Q"] + (255,)
+    return img
+
+
 def garden_items():
     """(name, [frames]) for the garden, in sheet order."""
     items = [("background", [garden_background()]), ("soil", [garden_soil(False), garden_soil(True)]),
@@ -3911,6 +3981,16 @@ def garden_items():
               ("robin", [to_image(f, GARDEN_PALETTE) for f in GARDEN_ROBIN]),
               ("snail", [to_image(f, GARDEN_PALETTE) for f in GARDEN_SNAIL]),
               ("ripple", [to_image([".WWWWWW.", "W......W"], GARDEN_PALETTE), to_image(["W.WWWW.W", "........"], GARDEN_PALETTE)])]
+    # v2.6: the garden by season and hour
+    items += [("backgroundSpring", [garden_background("spring")]), ("backgroundAutumn", [garden_background("autumn")]),
+              ("backgroundWinter", [garden_background("winter")]),
+              ("tint", [garden_tint(k) for k in ("dawn", "dusk", "night")]),
+              ("pibboScarf", [garden_pibbo_scarf(i) for i in range(7)]),
+              ("star", [to_image([".X.", "XmX", ".X."], GARDEN_PALETTE), to_image(["...", ".X.", "..."], GARDEN_PALETTE)]),
+              ("lantern", [to_image([".Y.Y.", "YoooY", ".oyo.", "Yoyo.", ".ooo.", "Y...Y"], GARDEN_PALETTE),
+                           to_image(["..Y..", ".ooo.", "YoyoY", ".oyo.", ".ooo.", "..Y.."], GARDEN_PALETTE)]),
+              ("firefly", [to_image(["y"], GARDEN_PALETTE)]),
+              ("leaf", [to_image(["LL.", ".La"], PALETTE), to_image([".L.", "LaL"], PALETTE)])]
     return items
 
 
@@ -3954,6 +4034,47 @@ def kelphop_items():
     ]
 
 
+# ---- Pebble Stack 🪨 (v2.6): drop pebbles onto a stack on a rock in the sea
+
+PEBBLE_TINTS = [("r", "R", "X"), ((176, 160, 142), (138, 124, 108), (214, 202, 186)), ((150, 160, 170), (112, 120, 132), (196, 204, 212))]
+PEBBLE_WIDTHS = list(range(2, 41, 2))  # must match Games/PebbleStack.widths
+
+
+def pebble_image(width, tint):
+    """A flat pebble, 6 rows: rounded ends, a light top edge, a darker underside."""
+    main, dark, light = (GARDEN_PALETTE[c] if isinstance(c, str) else c for c in PEBBLE_TINTS[tint])
+    img = Image.new("RGBA", (width, 6), (0, 0, 0, 0))
+    px = img.load()
+    for y in range(6):
+        for x in range(width):
+            end = min(x, width - 1 - x)
+            if width > 3 and end == 0 and y in (0, 5):
+                continue  # rounded corners
+            if y == 0 or (y == 1 and end == 0):
+                c = light
+            elif y >= 4:
+                c = dark
+            else:
+                c = dark if (x * 7 + y * 3 + tint) % 11 == 0 else main
+            px[x, y] = c + (255,)
+    return img
+
+
+def pebblestack_items():
+    """name -> frames: the base rock, a pebble of every width, a puff of dust."""
+    base = ["....rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.....",
+            "..rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..",
+            ".rrRrrrrrrrrRrrrrrrrrrrrrrrRrrrrrrrrrrrrrrRrrrrrrrrrRrr.",
+            "rrrrrrrrRrrrrrrrrrrRrrrrrrrrrrrrrrRrrrrrrrrrrrrRrrrrrrrr",
+            "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+            "wwwwwWwwwwwwwwwwwwwWwwwwwwwwwwwwwwwwwwWwwwwwwwwwwwwwwwww",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]
+    items = [("base", [to_image(base, GARDEN_PALETTE)])]
+    items += [(f"pebble{w}", [pebble_image(w, t) for t in range(len(PEBBLE_TINTS))]) for w in PEBBLE_WIDTHS]
+    items += [("dust", [to_image(["W......W", ".W....W."], PALETTE), to_image(["W........W", "..........", ".W......W."], PALETTE)])]
+    return items
+
+
 def build_games():
     """games.png + games.json: the game window frame and every game's art."""
     GAMES_DIR.mkdir(parents=True, exist_ok=True)
@@ -3984,8 +4105,12 @@ def build_games():
     for name, frames in kelphop_items():
         kelp_rows.append((name, frames, y))
         y += frames[0].height
+    stack_rows = []
+    for name, frames in pebblestack_items():
+        stack_rows.append((name, frames, y))
+        y += frames[0].height
     sheet = Image.new("RGBA", (width, y), (0, 0, 0, 0))
-    for name, frames, top in garden_rows + kelp_rows:
+    for name, frames, top in garden_rows + kelp_rows + stack_rows:
         for i, frame in enumerate(frames):
             sheet.alpha_composite(frame, (i * frame.width, top))
     catch_meta = {}
@@ -4027,6 +4152,13 @@ def build_games():
                for name, frames, top in kelp_rows},
             **{f"garden.{name}": {"x": 0, "y": top, "w": frames[0].width, "h": frames[0].height, "frames": len(frames)}
                for name, frames, top in garden_rows},
+            # Pebble Stack shares the sea, Kelp Hop's Pibbo and Shell Catch's effects
+            "pebbleStack.background": {"x": 0, "y": y_bg, "w": GAME_W, "h": GAME_H, "frames": 1},
+            **{f"pebbleStack.{name}": catch_meta[f"shellCatch.{name}"] for name in ("sparkle", "splash")},
+            "pebbleStack.pibbo": next({"x": 0, "y": top, "w": f[0].width, "h": f[0].height, "frames": len(f)}
+                                      for name, f, top in kelp_rows if name == "pibbo"),
+            **{f"pebbleStack.{name}": {"x": 0, "y": top, "w": frames[0].width, "h": frames[0].height, "frames": len(frames)}
+               for name, frames, top in stack_rows},
         },
     }
     (GAMES_DIR / "games.json").write_text(json.dumps(meta, indent=1) + "\n")
@@ -4062,6 +4194,18 @@ def build_games():
     hop.alpha_composite(catch["shell"][0], (PLAYFIELD_X + 138, PLAYFIELD_Y + 92))
     hop.alpha_composite(catch["golden"][0], (PLAYFIELD_X + 98, PLAYFIELD_Y + 70))
     hop.resize((CHROME_W * 4, CHROME_H * 4), Image.NEAREST).save(GAMES_DIR / "preview-kelphop.png")
+
+    # Pebble Stack mid-round: a stack on the rock, a pebble sliding above
+    stack_art = dict((name, frames) for name, frames, _ in stack_rows)
+    peb = chrome.copy()
+    peb.alpha_composite(background, (PLAYFIELD_X, PLAYFIELD_Y))
+    peb.alpha_composite(stack_art["base"][0], (PLAYFIELD_X + 52, PLAYFIELD_Y + 100))
+    for k, (x, w) in enumerate([(60, 40), (62, 38), (62, 38), (66, 32), (66, 32), (70, 28), (68, 28)]):
+        peb.alpha_composite(stack_art[f"pebble{w}"][k % 3], (PLAYFIELD_X + x, PLAYFIELD_Y + 94 - k * 6))
+    peb.alpha_composite(stack_art["pebble28"][1], (PLAYFIELD_X + 104, PLAYFIELD_Y + 22))
+    peb.alpha_composite(kelp["pibbo"][0], (PLAYFIELD_X + 8, PLAYFIELD_Y + 94))
+    peb.alpha_composite(catch["sparkle"][0], (PLAYFIELD_X + 76, PLAYFIELD_Y + 46))
+    peb.resize((CHROME_W * 4, CHROME_H * 4), Image.NEAREST).save(GAMES_DIR / "preview-pebblestack.png")
 
     # the garden with something in every stage
     art = dict((name, frames) for name, frames, _ in garden_rows)

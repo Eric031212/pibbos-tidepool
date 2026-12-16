@@ -84,6 +84,8 @@ public struct GameText: Equatable, Sendable {
         case clickToPlay, escToClose, newBest, timeUp
         /// Kelp Hop's how-to line (v2.5).
         case hopHint
+        /// Pebble Stack's how-to line (v2.6).
+        case stackHint
         /// The garden (v2.3).
         case gardenHint, pickSeed, splash, planted, forThePool
         /// The frog, tapped (v2.5).

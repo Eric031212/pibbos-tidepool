@@ -219,12 +219,21 @@ final class GardenSheetTests: XCTestCase {
         let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let sheet = try GameSheet(json: Data(contentsOf: repo.appendingPathComponent("Assets/Games/games.json")))
         let names = ["background", "soil", "panel1", "panel2", "arrows", "pibbo", "seeds", "rain", "snow", "butterfly", "cloud", "glint",
-                     "frog", "robin", "snail", "ripple"] + FlowerKind.allCases.map(\.rawValue)
+                     "frog", "robin", "snail", "ripple",
+                     "backgroundSpring", "backgroundAutumn", "backgroundWinter", "tint", "pibboScarf", "star", "lantern", "firefly", "leaf"]
+            + FlowerKind.allCases.map(\.rawValue)
         for name in names {
             XCTAssertNotNil(sheet.item(game: GardenGame.id, name: name), "garden.\(name)")
         }
         XCTAssertEqual(sheet.item(game: GardenGame.id, name: "seeds")?.frames, FlowerKind.allCases.count)
         XCTAssertEqual(sheet.item(game: GardenGame.id, name: "pibbo")?.frames, 7)
+        XCTAssertEqual(sheet.item(game: GardenGame.id, name: "pibboScarf")?.frames, 7)
+        XCTAssertEqual(sheet.item(game: GardenGame.id, name: "tint")?.frames, GardenGame.tints.count)
+        for season in ["spring", "summer", "autumn", "winter"] {
+            let background = sheet.item(game: GardenGame.id, name: GardenGame.background(season: season))
+            XCTAssertEqual(background?.w, Playfield.width, season)
+            XCTAssertEqual(background?.h, Playfield.height, season)
+        }
         for kind in FlowerKind.allCases {
             XCTAssertEqual(sheet.item(game: GardenGame.id, name: kind.rawValue)?.frames, GardenRules.stages)
         }
@@ -288,5 +297,58 @@ final class SeedPickerTests: XCTestCase {
         inside.tap = GamePoint(x: Double(layout.x + 2), y: Double(layout.y + 2))
         game.step(inside, dt: 1.0 / 60)
         XCTAssertNotNil(game.picking, "a tap inside the panel (not on a seed) keeps it open")
+    }
+}
+
+
+/// v2.6: the garden takes the hour's light and dresses for the season.
+final class GardenSeasonsTests: XCTestCase {
+    let fixed = Date(timeIntervalSince1970: 86_400 * 20_000)
+
+    func scene(lighting: String?, season: String?, weather: String? = nil) -> GameScene {
+        var game = GardenGame(store: MemoryGardenStore(), weather: weather, lighting: lighting, season: season, now: { self.fixed })
+        game.step(GameInput(), dt: 1.0 / 60)
+        return game.scene
+    }
+
+    func testDaytimeSummerIsTheGardenAsItWas() {
+        let plain = scene(lighting: "day", season: "summer")
+        XCTAssertEqual(plain.background, "background")
+        for name in ["tint", "star", "lantern", "firefly", "leaf", "pibboScarf"] {
+            XCTAssertFalse(plain.sprites.contains { $0.name == name }, name)
+        }
+        XCTAssertEqual(scene(lighting: nil, season: nil).background, "background")
+    }
+
+    func testNightHasStarsAndLanterns() {
+        let night = scene(lighting: "night", season: "autumn")
+        XCTAssertTrue(night.sprites.contains { $0.name == "tint" && $0.frame == GardenGame.tints["night"] })
+        XCTAssertEqual(night.sprites.filter { $0.name == "star" }.count, GardenGame.stars.count)
+        XCTAssertEqual(night.sprites.filter { $0.name == "lantern" }.count, GardenGame.lanterns.count)
+        XCTAssertFalse(scene(lighting: "night", season: "autumn", weather: "rain").sprites.contains { $0.name == "star" },
+                       "no stars through the rain")
+        let dusk = scene(lighting: "dusk", season: "spring")
+        XCTAssertTrue(dusk.sprites.contains { $0.name == "lantern" })
+        XCTAssertFalse(dusk.sprites.contains { $0.name == "star" })
+        XCTAssertFalse(scene(lighting: "dawn", season: "spring").sprites.contains { $0.name == "lantern" })
+    }
+
+    func testTheLightGoesOverTheGardenAndUnderTheWords() {
+        let night = scene(lighting: "night", season: "summer")
+        let tint = night.sprites.firstIndex { $0.name == "tint" }
+        let pibbo = night.sprites.firstIndex { $0.name == "pibbo" }
+        XCTAssertNotNil(tint)
+        XCTAssertLessThan(pibbo ?? .max, tint ?? 0, "Pibbo is in the night too")
+        XCTAssertFalse(night.texts.isEmpty, "words are drawn over everything")
+    }
+
+    func testTheGardenDressesForTheSeason() {
+        XCTAssertEqual(scene(lighting: nil, season: "winter").background, "backgroundWinter")
+        XCTAssertTrue(scene(lighting: nil, season: "winter").sprites.contains { $0.name == "pibboScarf" })
+        XCTAssertEqual(scene(lighting: nil, season: "spring").background, "backgroundSpring")
+        XCTAssertTrue(scene(lighting: nil, season: "autumn").sprites.contains { $0.name == "leaf" })
+        XCTAssertFalse(scene(lighting: nil, season: "autumn", weather: "rain").sprites.contains { $0.name == "leaf" })
+        XCTAssertTrue(scene(lighting: "night", season: "summer").sprites.contains { $0.name == "firefly" })
+        XCTAssertFalse(scene(lighting: "night", season: "winter").sprites.contains { $0.name == "firefly" })
     }
 }

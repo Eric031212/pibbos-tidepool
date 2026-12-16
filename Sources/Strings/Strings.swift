@@ -35,7 +35,7 @@ public enum Strings {
         public static let titles: [String: String] = [
             "shellCatch": "Shell Catch 🐚",
             "bubblePop": "Bubble Pop 🫧",
-            "kelpHop": "Kelp Hop 🌿",
+            "kelpHop": "Kelp Hop 🌿", "pebbleStack": "Pebble Stack 🪨",
             "garden": "Pibbo's garden 🌷",
         ]
         public static let clickToPlay = "Click to play 🎮"
@@ -45,6 +45,7 @@ public enum Strings {
         public static let timeUp = "Time's up! 🐚"
         /// Kelp Hop's how-to line.
         public static let hopHint = "Hop over the kelp 🌿"
+        public static let stackHint = "Stack the pebbles 🪨"
         public static func timeLeft(_ seconds: Int) -> String { "\(seconds)s" }
         public static func score(_ value: Int) -> String { "Score \(value)" }
         public static func best(_ value: Int) -> String { "Best \(value)" }
@@ -137,7 +138,7 @@ public enum Strings {
     /// Everything above that is drawn in pixel text.
     public static let allPixelText: [String] = [
         Menu.music, Menu.stopMusic, Menu.tide, Menu.tideOff, Menu.games, Menu.garden, Menu.workMode, Menu.quit,
-        Games.clickToPlay, Games.escToClose, Games.hopHint, Games.paused, Games.newBest, Games.timeUp, Games.timeLeft(60), Games.score(1_234_567_890), Games.best(1_234_567_890),
+        Games.clickToPlay, Games.escToClose, Games.hopHint, Games.stackHint, Games.paused, Games.newBest, Games.timeUp, Games.timeLeft(60), Games.score(1_234_567_890), Games.best(1_234_567_890),
         Bubble.musicInvitation, Bubble.goodbye, Bubble.napTime, Bubble.brb, Bubble.snowCocoa, Bubble.wish, Bubble.gg, Bubble.shh, Bubble.taDa, Bubble.oohLaLa, Bubble.soSmooth,
     ] + bottleNotes + dreams.values.sorted() + Games.titles.values.sorted() + Greetings.all + Garden.all
 
