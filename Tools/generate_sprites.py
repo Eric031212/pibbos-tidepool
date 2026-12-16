@@ -90,6 +90,10 @@ PALETTE = {
     "3": (128, 156, 84),   # turtle shell
     "4": (88, 112, 60),    # turtle shell, dark
     "5": (156, 186, 128),  # turtle skin
+    "O": (236, 124, 104),  # octopus (v2.6)
+    "V": (196, 88, 78),    # octopus arms
+    "N": (84, 108, 140),   # whale, far off
+    "Z": (132, 156, 186),  # whale, lit
 }
 
 # The plants' greens per season (flower stem/leaves and the meadow): autumn
@@ -853,6 +857,117 @@ def frame_splashback(i):
     put(g, spray, "W")
     put(g, [[], [(8, 0)], [(6, 1), (3, 0)], [(4, 0), (1, 1)]][i], "u")
     return water(g, i)
+
+
+# ---------------------------------------------------------------- winter tides (v2.6)
+# Five more everyday things he does while out.
+
+def frame_balance(i):
+    """Everyday: balances his shell on his nose, paws out, wobbling."""
+    g = base()
+    remove_shell(g)
+    put(g, [(3, 6), (3, 9)], "e")  # eyes crossed on the shell
+    g = shift(g, 2)
+    col = [7, 8, 7, 6][i]
+    stamp(g, 0, col - 1, [".SS.", "SsSS", ".SS."])
+    left, right = ([(9, 1), (9, 2)], [(10, 13), (10, 14)]) if col >= 7 else ([(10, 1), (10, 2)], [(9, 13), (9, 14)])
+    put(g, left + right, "p")
+    if i == 3:
+        put(g, [(1, 3)], "m")  # whoa
+    return water(nudge(g, [0, 1, 0, -1][i]), i // 2)
+
+
+def frame_sneeze(i):
+    """Everyday: a nose twitch, a big 'ah', a tiny 'choo' and a sniff."""
+    g = base()
+    step = [0, 0, 1, 2, 3, 3, 0, 0][i]
+    if step == 0:
+        eyes(g, "lazy")
+        if i == 1:
+            put(g, [(5, 9)], "c")  # the nose twitches
+    elif step == 1:  # ah...
+        eyes(g, "up")
+        mouth(g, 1)
+        g = shift(g, 0)
+    elif step == 2:  # choo!
+        eyes(g, "closed")
+        put(g, [(7, 7), (7, 8)], "e")
+        g = nudge(g, 1)
+        put(g, [(4, 15), (6, 15), (5, 14), (3, 13)], "W")
+        put(g, [(2, 15)], "u")
+    else:  # a sniff, a little embarrassed
+        eyes(g, "closed")
+        put(g, [(6, 3), (6, 4), (6, 11), (6, 12)], "c")
+    return water(shift(g, 1 if step == 2 else 0), i // 2)
+
+
+def frame_roll(i):
+    """Everyday: rolls over in the water, a splash as he comes round."""
+    if i == 2:  # all the way round: only his tail and bubbles show
+        g = water(blank(), i)
+        put(g, [(11, 6), (11, 7), (12, 8)], "b")
+        put(g, [(10, 6), (12, 7)], "o")
+        put(g, [(10, 10), (9, 11)], "u")
+        return g
+    g = base()
+    if i == 0:
+        eyes(g, "closed")
+        g = shift(g, 1)
+    elif i == 1:
+        remove_shell(g)
+        back_view(g)
+        g = shift(g, 4)
+    else:
+        eyes(g, "closed")
+        mouth(g, 1)
+        put(g, [(6, 3), (6, 12)], "c")
+        g = shift(g, 0 if i == 3 else 1)
+    g = water(g, i)
+    if i == 3:
+        splash(g, wide=True)
+        put(g, [(8, 0), (7, 15)], "W")
+    return g
+
+
+def frame_pebbles(i):
+    """Everyday: stacks little pebbles on his belly, until they tumble."""
+    g = base()
+    remove_shell(g)
+    eyes(g, "open" if i < 3 else "closed")
+    stones = [["RRRR"], [".rr.", "RRRR"], ["..r.", ".rr.", "RRRR"], []][i]
+    if stones:
+        stamp(g, 12 - len(stones), 6, stones)
+        put(g, [(11, 5), (11, 10)], "p")
+    else:  # tumbled: pebbles in the water, a little laugh
+        put(g, [(12, 2), (12, 13), (11, 4)], "r")
+        put(g, [(6, 3), (6, 12)], "c")
+        mouth(g, 1)
+        put(g, [(10, 1), (9, 14)], "W")
+    if i == 2:
+        put(g, [(7, 12), (6, 13)], "m")  # ta-da
+    return water(g, i // 2)
+
+
+def frame_urchin(i):
+    """Everyday: cracks open a sea urchin on his belly and nibbles it."""
+    g = base()
+    remove_shell(g)
+    if i == 0:
+        eyes(g, "open")
+        stamp(g, 8, 5, ["9.9.9.", ".9889.", "988889", ".9889.", "9.9.9."][:4])
+    elif i == 1:
+        eyes(g, "open")
+        stamp(g, 9, 5, [".9889.", "988889", ".9889."])
+        put(g, [(8, 5), (8, 10)], "p")
+        put(g, [(7, 4), (7, 11)], "m")  # tok!
+    else:
+        eyes(g, "closed")
+        stamp(g, 9, 5, [".9..9.", "9YYYY9", ".9889."])
+        put(g, [(7, 7), (7, 8)] if i == 2 else [(7, 7)], "e")
+        put(g, [(6, 3), (6, 12)], "c")
+        if i == 3:
+            put(g, [(1, 13), (2, 14)], "f")  # yum
+    return water(g, i // 2)
 
 
 # ---------------------------------------------------------------- moves while listening (v2.2)
@@ -1712,6 +1827,8 @@ def snow_cover(cell):
     else:
         put(g, [(10, c) for c in range(3, 16) if c % 5 != 1], "X")
         put(g, [(11, 2)], "X")
+        # v2.6: a little snowman on the rock while it snows (and a while after)
+        stamp(g, 1, 9, [".qqq.", "qqqqq", ".XXX.", "XeXeX", ".XX22", "XMMMX", "XXeXX", "XXXXX", ".XXX."])
     return g
 
 
@@ -1926,6 +2043,113 @@ def visit_ducks():
     return frames, path, 4
 
 
+# winter tides (v2.6): a penguin in winter, a puffin by day, a little octopus
+# at night and, far off, a whale.
+
+PENGUIN = [
+    [".qqq..", "qqqXq.", "qqXeX2", "qXXXq.", "qXXXXq", "qXXXXq", ".qXXq.", ".2..2."],
+    [".qqq..", "qqqXq.", "qqXeX2", "qXXXq.", "qXXXXq", "qXXXXq", ".qXXq.", "..22.."],
+]
+PENGUIN_FLAP = [".qqq..", "qqqXq.", "qqXeX2", "qXXXq.", "qXXXXqq", "qXXXXq.", ".qXXq.", ".2..2."]
+PENGUIN_SLIDE = ["....qqq...", "2qXXXXqqqq", ".qqqqqqqq."]
+
+
+def penguin_frame(pose, i=0):
+    """Standing on the meadow rock (its top is row 11); facing right."""
+    g = blank()
+    if pose == "slide":
+        stamp(g, 8, 3, [r[::-1] for r in PENGUIN_SLIDE])  # belly-sliding off to the left
+        put(g, [(10, 14), (9, 15)], "X")  # a puff of snow
+    else:
+        art = PENGUIN_FLAP if pose == "flap" else PENGUIN[i % 2]
+        if pose == "left":
+            art = [r[::-1] for r in art]
+        stamp(g, 3, 5, art)
+    return g
+
+
+def visit_penguin():
+    """Winter: a little penguin waddles onto the meadow rock, flaps hello,
+    and belly-slides away."""
+    waddle = list(range(-6, 4, 1))
+    frames = [penguin_frame("walk", i) for i in range(len(waddle))]
+    frames += [penguin_frame("walk", 0)] * 2 + [penguin_frame("flap"), penguin_frame("walk", 0)] * 3
+    frames += [penguin_frame("left")] * 2
+    frames += [penguin_frame("slide")] * 6
+    path = waddle + [waddle[-1]] * 8 + [waddle[-1]] * 2 + [3, 0, -3, -6, -10, -14]
+    return frames, path, 4
+
+
+PUFFIN = {
+    "stand": ["..qq..", ".qXXq.", ".qXe22", ".qXqM.", "qqqXq.", "qqXXq.", ".qqq..", ".2.2.."],
+    "bob": ["......", "..qq..", ".qXXq.", ".qXe22", ".qXqM.", "qqqXqq", ".qqqq.", ".2.2.."],
+    "fly": ["q....q", "qq..qq", ".qXXq.", ".qXe22", "..qqM.", "......", "......", "......"],
+}
+
+
+def puffin_frame(pose, top=3):
+    g = blank()
+    stamp(g, top, 6, PUFFIN[pose])
+    return g
+
+
+def visit_puffin():
+    """By day: a puffin flutters down onto the meadow rock, bobs its head, flies off."""
+    frames = [puffin_frame("fly", 0), puffin_frame("fly", 1), puffin_frame("fly", 2)]
+    frames += [puffin_frame("stand")] * 2 + [puffin_frame("bob"), puffin_frame("stand")] * 3
+    frames += [puffin_frame("fly", 2), puffin_frame("fly", 0)]
+    path = [-6, -2, 2] + [4] * 8 + [8, 14]
+    return frames, path, 3
+
+
+OCTOPUS = [".OOO.", "OOOOO", "OeOeO", "OOOOO"]
+OCTO_ARMS = [["V.V.V", ".V.V."], [".V.V.", "V.V.V"]]
+
+
+def octopus_frame(i, top, wave=False):
+    """Night: a little octopus at the surface, tentacles in the water."""
+    g = blank()
+    stamp(g, top, 5, OCTOPUS)
+    if top <= 9:
+        stamp(g, top + 4, 5, OCTO_ARMS[i % 2])
+    if wave:  # one arm up, waving
+        put(g, [(top + 1, 10), (top, 11), (top - 1, 11)], "V")
+    for r in range(14, SIZE):
+        g[r] = ["."] * SIZE
+    return g
+
+
+def visit_octopus():
+    """Night: a little octopus peeks up between the flower and Pibbo, waves an
+    arm, and slips away in a puff of ink."""
+    tops = [13, 11, 10, 9]
+    frames = [octopus_frame(i, t) for i, t in enumerate(tops)]
+    frames += [octopus_frame(i, 9, wave=i % 2 == 0) for i in range(8)]
+    frames += [octopus_frame(0, 10), octopus_frame(1, 12)]
+    ink = blank()
+    put(ink, [(12, 6), (12, 8), (11, 7), (13, 7), (12, 10)], "v")
+    frames += [ink]
+    return frames, [20] * len(frames), 3
+
+
+def whale_frame(i):
+    """Far off: a whale's back rolling at the water line and a spout of spray."""
+    g = blank()
+    back = [None, [".NN."], [".NNN.", "NZNNN"], [".NNN.", "NZNNN"],
+            [".NNN.", "NZNNN"], [".NN.", "NNNN"], ["N..N", ".NN."], [".N.N", "..N."], None][i]
+    if back:
+        stamp(g, 15 - len(back), 4, back)
+    spout = [[], [], [(11, 5)], [(10, 5), (9, 4), (9, 6)], [(8, 5), (7, 4), (7, 6), (8, 3), (8, 7)], [(9, 4), (9, 6)], [], [], []][i]
+    put(g, spout, "W")
+    return g
+
+
+def visit_whale():
+    """Now and then, far off: a whale surfaces, blows and dives, tail last."""
+    frames = [whale_frame(i) for i in range(9)]
+    return frames, [8, 8, 9, 9, 10, 10, 11, 11, 12], 3
+
+
 VISIT_WRAP = 8  # long visits wrap onto further rows, 8 frames per row (keeps the sheet narrow)
 
 VISITORS = {
@@ -1937,6 +2161,10 @@ VISITORS = {
     "turtle": visit_turtle,
     "jelly": visit_jelly,
     "ducks": visit_ducks,
+    "penguin": visit_penguin,
+    "puffin": visit_puffin,
+    "octopus": visit_octopus,
+    "whale": visit_whale,
 }
 
 
@@ -1975,6 +2203,35 @@ def rainbow_cells():
             if 0 <= band < len(RAINBOW_BANDS):
                 px[x, y] = RAINBOW_BANDS[band] + (RAINBOW_ALPHA,)
     return [img.crop((k * SIZE, 0, (k + 1) * SIZE, SIZE)) for k in range(3)]
+
+
+# The aurora (v2.6): now and then on a clear winter night, in place of a
+# shooting star, ribbons of light wave over the whole pool (meadow, flower,
+# Pibbo: three rows of frames). See-through, fading in and out.
+AURORA_FRAMES = 16
+AURORA_COLORS = [(120, 236, 170), (96, 210, 190), (150, 128, 226)]
+
+
+def aurora_cells():
+    import math
+    width = SIZE * 3
+    cells = [[], [], []]
+    for f in range(AURORA_FRAMES):
+        fade = min(1.0, (f + 1) / 4, (AURORA_FRAMES - f) / 4)
+        img = Image.new("RGBA", (width, SIZE), (0, 0, 0, 0))
+        px = img.load()
+        for x in range(width):
+            for band, (amp, base, phase) in enumerate(((2.0, 3, 0.0), (1.5, 5, 1.7), (1.2, 7, 3.1))):
+                top = int(round(base + amp * math.sin(x / 5.0 + f * 0.55 + phase)))
+                height = 2 + (x + f + band) % 3 // 2
+                for y in range(top, min(top + height, 10)):
+                    if 0 <= y:
+                        a = int((150 if y == top else 90) * fade)
+                        if a > 0 and px[x, y][3] < a:
+                            px[x, y] = AURORA_COLORS[band] + (a,)
+        for k in range(3):
+            cells[k].append(img.crop((k * SIZE, 0, (k + 1) * SIZE, SIZE)))
+    return cells
 
 
 WEATHER_EFFECTS = {
@@ -2356,6 +2613,12 @@ ACTIONS = {
     "giggle": (frame_giggle, 4, 6),
     "purr": (frame_purr, 4, 3),
     "splashback": (frame_splashback, 4, 6),
+    # winter tides (v2.6): more everyday things
+    "balance": (frame_balance, 4, 3),
+    "sneeze": (frame_sneeze, 8, 4),
+    "roll": (frame_roll, 4, 4),
+    "pebbles": (frame_pebbles, 4, 2),
+    "urchin": (frame_urchin, 4, 3),
 }
 
 
@@ -2521,6 +2784,14 @@ ICONS = {
            "...KKK...", "....K....", "....K...."],
     "🐸": [".........", ".kk...kk.", "kXek.kXek", "kkkkkkkkk", "kkKKKKKkk", ".kkkkkkk.",
            "kk.....kk", ".........", "........."],
+    "🐧": ["...qqq...", "..qqXqq..", "..qXeX2..", ".qqXXXqq.", ".qXXXXXq.", ".qXXXXXq.",
+           "..qXXXq..", "..2...2..", "........."],
+    "🐙": [".........", "..OOOOO..", ".OOOOOOO.", ".OeOOOeO.", ".OOOOOOO.", "..OOOOO..",
+           ".V.V.V.V.", "V.V...V.V", "........."],
+    "🐋": [".........", "...W.W...", "....W....", "....NNN..", "..NNNNNN.", ".NZNNNNNN",
+           "NNNNNNNN.", "wwwwwwwww", "........."],
+    "🪨": [".........", ".........", "...rrr...", "..rrrrr..", ".rrrRrrr.", ".rRrrrrR.",
+           "rrrrrrrrR", ".RRRRRRR.", "........."],
     "❄": ["....x....", ".x..x..x.", "..x.x.x..", "...xxx...", "xxxxxxxxx",
           "...xxx...", "..x.x.x..", ".x..x..x.", "....x...."],
 }
@@ -2668,7 +2939,7 @@ def build_skin():
     visits = {name: fn() for name, fn in VISITORS.items()}
     max_frames = max(max(n for _, (_, n, _) in entries), GARDEN_STAGES, MEADOW_STAGES, VISIT_WRAP)
     visit_rows = {name: -(-len(fn()[0]) // VISIT_WRAP) for name, fn in VISITORS.items()}
-    rows = len(entries) + 1 + len(OUTFITS) * len(entries) + DECOR_ROWS + len(PROPS) + 6 + len(WEATHER_EFFECTS) + sum(visit_rows.values()) + len(DRIFT_SEASONS) + len(SEASON_DECOR) + len(SEASON_MEADOW) + 2 * len(SEASON_GREENS) + len(POT_FLOWER_KINDS)
+    rows = len(entries) + 1 + len(OUTFITS) * len(entries) + DECOR_ROWS + len(PROPS) + 6 + len(WEATHER_EFFECTS) + sum(visit_rows.values()) + len(DRIFT_SEASONS) + len(SEASON_DECOR) + len(SEASON_MEADOW) + 2 * len(SEASON_GREENS) + len(POT_FLOWER_KINDS) + 6
     sheet = Image.new("RGBA", (SIZE * max_frames, SIZE * rows), (0, 0, 0, 0))
     frames = {}
     for row, (name, (fn, n, _)) in enumerate(entries):
@@ -2774,6 +3045,11 @@ def build_skin():
             frames[f"{prefix}:{key}"] = [to_image(fn(i)) for i in range(n)]
             for i, f in enumerate(frames[f"{prefix}:{key}"]):
                 sheet.paste(f, (i * SIZE, rows_out[key] * SIZE))
+    aurora_row = row
+    for k, cell_frames in enumerate(aurora_cells()):
+        frames[f"aurora:{k}"] = cell_frames
+        for i, f in enumerate(cell_frames):
+            sheet.paste(f, ((i % 8) * SIZE, (aurora_row + 2 * k + i // 8) * SIZE))
     sheet.save(SKIN_DIR / "sprites.png")
 
     manifest = {
@@ -2789,6 +3065,7 @@ def build_skin():
         "meadow": {"row": meadow_row, "stages": MEADOW_STAGES},
         "bottle": {"row": bottle_row, "frames": 4, "fps": 2},
         "shootingStar": {"row": star_row, "frames": SHOOTING_STAR_FRAMES, "fps": 10, "loop": False},
+        "aurora": [{"row": aurora_row + 2 * k, "frames": AURORA_FRAMES, "fps": 2, "loop": False, "wrap": 8} for k in range(3)],
         "moonGlint": {"glint": hex_rgb(PALETTE["W"]), "water": hex_rgb(PALETTE["w"])},
         "snowCover": {"row": snow_row, "stages": 2},
         "gift": {"row": gift_row, "stages": 1},

@@ -8,7 +8,9 @@ public enum ActionRules {
     public static let idle = ["water", "crack", "groom"]
     /// More of his own little life (v2.5), anywhere, any time: juggling,
     /// a soap bubble, a kelp noodle, a hiccup, peekaboo, a wave, a twirl.
-    public static let lively = ["juggle", "blowbubble", "slurp", "hiccup", "peekaboo", "hello", "twirl"]
+    public static let lively = ["juggle", "blowbubble", "slurp", "hiccup", "peekaboo", "hello", "twirl",
+                                // v2.6: a shell on his nose, a sneeze, a roll, a pebble stack, a sea urchin
+                                "balance", "sneeze", "roll", "pebbles", "urchin"]
 
     public static func actions(for context: WorldContext) -> [String] {
         var result: [String] = []
@@ -51,8 +53,8 @@ public enum ActionRules {
 
         // Watering at night or in the rain would be odd.
         let everyday = context.timeOfDay == .night || context.weather == .rain ? ["crack", "groom"] : idle
-        // The moment's own things count twice, so the everyday ones don't crowd them out.
-        return result + result + everyday + lively
+        // The moment's own things count three times, so the everyday ones don't crowd them out.
+        return result + result + result + everyday + lively
     }
 }
 

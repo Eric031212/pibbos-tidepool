@@ -119,6 +119,7 @@ public enum Strings {
     public static let dreams: [String: String] = [
         "crab": "💭 🦀", "seagull": "💭 🐦", "fish": "💭 🐟", "friend": "💭 🦦",
         "turtle": "💭 🐢", "jelly": "💭 🪼", "ducks": "💭 🦆",
+        "penguin": "💭 🐧", "puffin": "💭 🐦", "octopus": "💭 🐙", "whale": "💭 🐋",
         "bottle": "💭 🍾", "star": "💭 ✨", "music": "💭 🎧",
         "shell": "💭 🐚", "flower": "💭 🌷", "bubbles": "💭 🫧",
     ]
