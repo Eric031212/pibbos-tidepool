@@ -519,21 +519,21 @@
   },
   "aurora": [
     {
-      "row": 948,
+      "row": 954,
       "frames": 16,
       "fps": 2,
       "loop": false,
       "wrap": 8
     },
     {
-      "row": 950,
+      "row": 956,
       "frames": 16,
       "fps": 2,
       "loop": false,
       "wrap": 8
     },
     {
-      "row": 952,
+      "row": 958,
       "frames": 16,
       "fps": 2,
       "loop": false,
@@ -1899,54 +1899,54 @@
   },
   "seasonDecor": {
     "spring": {
-      "row": 938,
+      "row": 944,
       "frames": 1,
       "fps": 1
     },
     "summer": {
-      "row": 939,
+      "row": 945,
       "frames": 1,
       "fps": 1
     },
     "summer@night": {
-      "row": 940,
+      "row": 946,
       "frames": 4,
       "fps": 2
     },
     "autumn": {
-      "row": 941,
+      "row": 947,
       "frames": 1,
       "fps": 1
     },
     "winter": {
-      "row": 942,
+      "row": 948,
       "frames": 1,
       "fps": 1
     }
   },
   "seasonMeadow": {
     "spring": {
-      "row": 943,
+      "row": 949,
       "frames": 1,
       "fps": 1
     },
     "summer": {
-      "row": 944,
+      "row": 950,
       "frames": 1,
       "fps": 1
     },
     "summer@night": {
-      "row": 945,
+      "row": 951,
       "frames": 4,
       "fps": 2
     },
     "autumn": {
-      "row": 946,
+      "row": 952,
       "frames": 1,
       "fps": 1
     },
     "winter": {
-      "row": 947,
+      "row": 953,
       "frames": 1,
       "fps": 1
     }
@@ -1984,6 +1984,30 @@
     },
     "bluebell": {
       "row": 937,
+      "stages": 3
+    },
+    "rose": {
+      "row": 938,
+      "stages": 3
+    },
+    "daffodil": {
+      "row": 939,
+      "stages": 3
+    },
+    "snowdrop": {
+      "row": 940,
+      "stages": 3
+    },
+    "cosmos": {
+      "row": 941,
+      "stages": 3
+    },
+    "marigold": {
+      "row": 942,
+      "stages": 3
+    },
+    "forgetmenot": {
+      "row": 943,
       "stages": 3
     }
   },

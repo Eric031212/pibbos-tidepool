@@ -7,14 +7,16 @@ import Foundation
 
 public enum FlowerKind: String, CaseIterable, Codable, Sendable {
     case tulip, daisy, sunflower, lavender, poppy, bluebell
+    /// v2.6: a second row of packets.
+    case rose, daffodil, snowdrop, cosmos, marigold, forgetmenot
 
     /// Days from seed to bloom without any watering.
     public var bloomDays: Double {
         switch self {
-        case .daisy: return 3
-        case .tulip, .poppy: return 4
-        case .lavender: return 5
-        case .bluebell: return 6
+        case .daisy, .snowdrop, .marigold: return 3
+        case .tulip, .poppy, .daffodil, .cosmos: return 4
+        case .lavender, .forgetmenot: return 5
+        case .bluebell, .rose: return 6
         case .sunflower: return 7
         }
     }

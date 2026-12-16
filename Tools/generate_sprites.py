@@ -1725,7 +1725,8 @@ def garden_stage(stage):
 
 GARDEN_STAGES = 6
 
-POT_FLOWER_KINDS = ["tulip", "daisy", "sunflower", "lavender", "poppy", "bluebell"]
+POT_FLOWER_KINDS = ["tulip", "daisy", "sunflower", "lavender", "poppy", "bluebell",
+                    "rose", "daffodil", "snowdrop", "cosmos", "marigold", "forgetmenot"]
 
 
 def pot_flower(kind):
@@ -1740,6 +1741,12 @@ def pot_flower(kind):
         "lavender": (0, 7, ["898", ".8.", "898"]),
         "poppy": (0, 7, ["MMM", "MqM", ".M."]),
         "bluebell": (1, 7, ["KK.", "0.0", "h.h"]),
+        "rose": (0, 7, ["MMM", "MQM", ".M."]),
+        "daffodil": (0, 6, [".m.m.", "mmYmm", ".mYm."]),
+        "snowdrop": (1, 7, ["KK.", "..X", "..W"]),
+        "cosmos": (0, 6, ["c.c.c", ".cmc.", "c.c.c"]),
+        "marigold": (0, 7, ["LEL", "EjE", "LEL"]),
+        "forgetmenot": (0, 6, [".z.z.", "zzmzz", ".z.z."]),
     }
     top, left, rows = heads[kind]
     stamp(g, top, left, rows)
@@ -3624,6 +3631,13 @@ FLOWER_COLORS = {  # kind -> (main, dark, centre)
     "lavender": ("8", "9", "8"),
     "poppy": ("M", "Q", "q"),
     "bluebell": ("0", "h", "0"),
+    # v2.6
+    "rose": ("M", "Q", "Q"),
+    "daffodil": ("m", "Y", "Y"),
+    "snowdrop": ("W", "z", "k"),
+    "cosmos": ("c", "F", "m"),
+    "marigold": ("L", "E", "j"),
+    "forgetmenot": ("z", "h", "m"),
 }
 
 
@@ -3807,6 +3821,21 @@ def garden_plant(kind, stage):
             put(g, [(t - 1, 8), (t - 2, 9), (t - 2, 10), (t - 1, 11)], "K")
             for r, c in ((t - 1, 9), (t, 11), (t, 7)):
                 stamp(g, r + 1, c - 1, ["000", "0h0"])
+        elif kind == "rose":  # a spiral of red petals
+            stamp(g, t - 3, 6, [".MMM.", "MQMMM", "MMQQM", ".MMM."])
+            put(g, [(t + 1, 9), (t + 2, 10)], "k")
+        elif kind == "daffodil":  # yellow petals round an orange trumpet
+            stamp(g, t - 3, 6, ["m.m.m", ".mYm.", "mYYYm", ".mmm."])
+        elif kind == "snowdrop":  # nodding white bells
+            put(g, [(t - 1, 8), (t - 2, 9), (t - 1, 10)], "K")
+            stamp(g, t, 9, ["XWX", ".X.", "..."])
+            stamp(g, t - 1, 5, [".k.", "XWX", ".X."])
+        elif kind == "cosmos":  # a ring of pink petals
+            stamp(g, t - 3, 6, ["c.c.c", ".cmc.", "cmmmc", ".cFc."])
+        elif kind == "marigold":  # a round orange pompom
+            stamp(g, t - 3, 6, [".LEL.", "LELEL", "ELjLE", ".LEL."])
+        elif kind == "forgetmenot":  # little sky-blue clusters
+            stamp(g, t - 2, 5, [".z...z.", "zmz.zmz", ".z.z.z.", "...zmz.", "....z.."])
     return to_image(g, GARDEN_PALETTE)
 
 

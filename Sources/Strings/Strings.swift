@@ -64,6 +64,8 @@ public enum Strings {
         public static let flowerNames: [String: String] = [
             "tulip": "Tulip 🌷", "daisy": "Daisy 🌷", "sunflower": "Sunflower 🌷",
             "lavender": "Lavender 🌷", "poppy": "Poppy 🌷", "bluebell": "Bluebell 🌷",
+            "rose": "Rose 🌹", "daffodil": "Daffodil 🌷", "snowdrop": "Snowdrop ❄️",
+            "cosmos": "Cosmos 🌸", "marigold": "Marigold 🌷", "forgetmenot": "Forget-me-not 🌷",
         ]
         static let all = [hint, pickSeed, splash, planted, forThePool, ribbit] + flowerNames.values.sorted()
     }
